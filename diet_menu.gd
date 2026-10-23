@@ -150,7 +150,7 @@ func _on_btn_offline_pressed() -> void:
 	get_tree().change_scene_to_file("res://diet_game.tscn")
 
 func _on_btn_host_pressed() -> void:
-	var err := DietNetwork.host_game()
+	var err = DietNetwork.host_game()
 	if err != OK:
 		status.text = "Lỗi tạo Lobby: %d" % err
 		return
@@ -158,15 +158,16 @@ func _on_btn_host_pressed() -> void:
 
 func _on_btn_join_pressed() -> void:
 	var lobby_code := ip_input.text.strip_edges() if ip_input else ""
+	if lobby_code.is_empty():
+		status.text = "⚠️ Vui lòng nhập Lobby ID (6 ký tự) từ chủ phòng!"
+		return
 	var err := DietNetwork.join_by_lobby_id(lobby_code)
 	if err != OK:
-		status.text = "Lỗi tìm Lobby: %d" % err
+		status.text = "Lỗi khởi tạo P2P: %d" % err
 		return
-	status.text = "Đang kết nối vào Lobby..."
-	if not multiplayer.connected_to_server.is_connected(_on_connected):
-		multiplayer.connected_to_server.connect(_on_connected, CONNECT_ONE_SHOT)
-	if not multiplayer.connection_failed.is_connected(_on_failed):
-		multiplayer.connection_failed.connect(_on_failed, CONNECT_ONE_SHOT)
+	status.text = "🔄 Đang kết nối P2P tới phòng [%s]..." % lobby_code.to_upper()
+	if not DietNetwork.lobby_updated.is_connected(_on_connected):
+		DietNetwork.lobby_updated.connect(_on_connected, CONNECT_ONE_SHOT)
 
 func _on_connected() -> void:
 	get_tree().change_scene_to_file("res://diet_lobby.tscn")

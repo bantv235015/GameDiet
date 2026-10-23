@@ -110,7 +110,7 @@ func _refresh_lobby_ui() -> void:
 	if lobby_id_label:
 		lobby_id_label.text = "🔑 Lobby ID: %s" % DietNetwork.lobby_id
 
-	var slots := DietNetwork.lobby_slots
+	var slots = DietNetwork.lobby_slots
 	var my_id := multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 1
 	var my_ready := false
 
@@ -154,7 +154,7 @@ func _refresh_lobby_ui() -> void:
 
 func _on_action_btn_pressed() -> void:
 	if DietNetwork.is_host:
-		var check := DietNetwork.can_host_start_match()
+		var check = DietNetwork.can_host_start_match()
 		if not bool(check.ok):
 			status_label.text = String(check.reason)
 			return

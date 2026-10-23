@@ -1,5 +1,4 @@
-# user_profile.gd
-# Đăng ký trong Project Settings -> Globals (Autoload) với tên: UserProfile
+# user_profile.gd (Autoload: UserProfile)
 extends Node
 
 const SAVE_PATH := "user://user_profile.cfg"
@@ -15,21 +14,33 @@ func _ready() -> void:
 
 func _scan_avatars() -> void:
 	available_avatars.clear()
-	var dir := DirAccess.open(AVATAR_DIR)
-	if dir:
-		dir.list_dir_begin()
-		var file_name := dir.get_next()
-		while file_name != "":
-			if not dir.current_is_dir():
-				# Hỗ trợ cả khi chạy trong Editor lẫn khi đã Export (.import / .remap)
-				var clean_name := file_name.replace(".import", "").replace(".remap", "")
-				var ext := clean_name.get_extension().to_lower()
-				if ext in ["png", "jpg", "jpeg", "webp", "svg"]:
-					var full_path := AVATAR_DIR + "/" + clean_name
-					if not available_avatars.has(full_path):
-						available_avatars.append(full_path)
-			file_name = dir.get_next()
-		dir.list_dir_end()
+	# 1. Dùng ResourceLoader.list_directory (Chuẩn cho bản Export Web trên Godot 4.4+)
+	if ResourceLoader.has_method("list_directory"):
+		var files: PackedStringArray = ResourceLoader.list_directory(AVATAR_DIR)
+		for f in files:
+			var ext := f.get_extension().to_lower()
+			if ext in ["png", "jpg", "jpeg", "webp", "svg"]:
+				var full_path := AVATAR_DIR + "/" + f
+				if not available_avatars.has(full_path):
+					available_avatars.append(full_path)
+
+	# 2. Dự phòng bằng DirAccess khi chạy trong Editor
+	if available_avatars.is_empty():
+		var dir := DirAccess.open(AVATAR_DIR)
+		if dir:
+			dir.list_dir_begin()
+			var file_name := dir.get_next()
+			while file_name != "":
+				if not dir.current_is_dir():
+					var clean_name := file_name.replace(".import", "").replace(".remap", "")
+					var ext := clean_name.get_extension().to_lower()
+					if ext in ["png", "jpg", "jpeg", "webp", "svg"]:
+						var full_path := AVATAR_DIR + "/" + clean_name
+						if not available_avatars.has(full_path):
+							available_avatars.append(full_path)
+				file_name = dir.get_next()
+			dir.list_dir_end()
+
 	available_avatars.sort()
 	if avatar_path.is_empty() and not available_avatars.is_empty():
 		avatar_path = available_avatars[0]
@@ -61,35 +72,10 @@ func get_avatar_texture(path: String) -> Texture2D:
 		return load(available_avatars[0])
 	return preload("res://icon.svg") if ResourceLoader.exists("res://icon.svg") else null
 
-# ===== MÃ HÓA ĐỊA CHỈ IP THÀNH LOBBY ID (6-8 KÝ TỰ HEX) =====
-func get_local_lan_ip() -> String:
-	for ip in IP.get_local_addresses():
-		if ip.begins_with("192.168.") or ip.begins_with("10.") or ip.begins_with("172."):
-			return ip
-	return "127.0.0.1"
-
-func encode_ip_to_lobby_id(ip: String) -> String:
-	var parts := ip.split(".")
-	if parts.size() != 4:
-		return "LOCAL1"
-	var hex_id := ""
-	for p in parts:
-		hex_id += "%02X" % clampi(int(p), 0, 255)
-	return hex_id
-
-func decode_lobby_id_to_ip(code: String) -> String:
-	var clean := code.strip_edges().to_upper()
-	if clean.is_empty() or clean == "LOCAL" or clean == "LOCAL1" or clean == "7F000001":
-		return "127.0.0.1"
-	# Nếu người dùng nhập thẳng IP (có dấu chấm) thì vẫn hỗ trợ
-	if clean.contains("."):
-		return clean
-	if clean.length() == 8:
-		var octets: Array[String] = []
-		for i in range(4):
-			var hex_pair := clean.substr(i * 2, 2)
-			if not hex_pair.is_valid_hex_number():
-				return "127.0.0.1"
-			octets.append(str(hex_pair.hex_to_int()))
-		return ".".join(octets)
-	return "127.0.0.1"
+# Sinh mã phòng P2P ngẫu nhiên gồm 6 ký tự dễ nhập trên cả máy tính lẫn điện thoại
+func generate_random_lobby_id() -> String:
+	const CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	var code := ""
+	for _i in range(6):
+		code += CHARS[randi() % CHARS.length()]
+	return code

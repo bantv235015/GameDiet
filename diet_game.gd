@@ -74,7 +74,7 @@ func _ready() -> void:
 
 func _configure_seats_on_host(my_id: int) -> void:
 	if DietNetwork.is_online and not DietNetwork.lobby_slots.is_empty():
-		var slots := DietNetwork.lobby_slots
+		var slots = DietNetwork.lobby_slots
 		for i in range(active_players.size()):
 			var p := active_players[i]
 			var s: Dictionary = slots[i]
@@ -92,7 +92,7 @@ func _configure_seats_on_host(my_id: int) -> void:
 		active_players[0].player_name = UserProfile.player_name
 		active_players[0].set_avatar(UserProfile.avatar_path)
 
-		var av_list := UserProfile.available_avatars
+		var av_list = UserProfile.available_avatars
 		for i in range(1, 4):
 			active_players[i].is_bot = true
 			active_players[i].peer_id = -(i + 1)

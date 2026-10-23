@@ -27,11 +27,11 @@ func set_avatar(path: String) -> void:
 	if not is_node_ready():
 		await ready
 	if avatar_sprite:
-		var tex := UserProfile.get_avatar_texture(path)
+		var tex = UserProfile.get_avatar_texture(path)
 		if tex:
 			avatar_sprite.texture = tex
 			# Chuẩn hóa kích thước hiển thị của Avatar (64x64)
-			var sz := tex.get_size()
+			var sz = tex.get_size()
 			if sz.x > 0 and sz.y > 0:
 				avatar_sprite.scale = Vector2(64.0, 64.0) / sz
 				
