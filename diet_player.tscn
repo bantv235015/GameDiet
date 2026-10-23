@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ceevio68rm62j"]
+
+[ext_resource type="Script" uid="uid://2tb35i17v65s" path="res://diet_player.gd" id="1_gblwv"]
+[ext_resource type="Texture2D" uid="uid://duuwk6lf4j7k" path="res://icon.svg" id="2_jgegv"]
+
+[node name="DietPlayer" type="Node2D" unique_id=795611862]
+visibility_layer = 4
+script = ExtResource("1_gblwv")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=128038436]
+texture = ExtResource("2_jgegv")
+
+[node name="NameLabel" type="Label" parent="." unique_id=1915948126]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "AAAAAAAAA"

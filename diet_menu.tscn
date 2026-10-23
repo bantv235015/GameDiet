@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://cet5suvcut2ec"]
+
+[ext_resource type="Script" uid="uid://b1h0q1ru2ueag" path="res://diet_menu.gd" id="1_vtj6r"]
+[ext_resource type="FontFile" uid="uid://d11w4gdbww7de" path="res://font/m6x11plus.ttf" id="2_0d1h1"]
+
+[node name="DietMenu" type="Control" unique_id=555233918]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_vtj6r")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1066004067]
+layout_mode = 0
+offset_right = 1201.0
+offset_bottom = 721.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer" unique_id=1834497338]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+
+[node name="IPInput" type="LineEdit" parent="VBoxContainer" unique_id=504942214]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+placeholder_text = "IP"
+alignment = 1
+
+[node name="BtnOffline" type="Button" parent="VBoxContainer" unique_id=1278253702]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+text = "OFF"
+
+[node name="BtnHost" type="Button" parent="VBoxContainer" unique_id=1225273476]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+text = "HOST"
+
+[node name="BtnJoin" type="Button" parent="VBoxContainer" unique_id=549239327]
+propagate_maximum_size = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+text = "JOIN"
+
+[node name="Status" type="Label" parent="VBoxContainer" unique_id=1849285095]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_0d1h1")
+text = "STATUS"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="VBoxContainer/BtnOffline" to="." method="_on_btn_offline_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnHost" to="." method="_on_btn_host_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnJoin" to="." method="_on_btn_join_pressed"]

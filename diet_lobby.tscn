@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cbjtlurymc004"]
+
+[ext_resource type="Script" uid="uid://b55bjx1l0wo4s" path="res://diet_lobby.gd" id="1_ncsm5"]
+
+[node name="DietLobby" type="Control" unique_id=444504267]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ncsm5")

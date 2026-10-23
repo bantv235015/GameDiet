@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://bvs2xlawe0ukq"]
+
+[ext_resource type="PackedScene" uid="uid://ceevio68rm62j" path="res://diet_player.tscn" id="1_0jikm"]
+[ext_resource type="Script" uid="uid://cpusf3ond0m31" path="res://diet_game.gd" id="1_fe5ph"]
+[ext_resource type="Script" uid="uid://maa58tvk4agt" path="res://diet_game_manager.gd" id="2_fe5ph"]
+
+[node name="DietGame" type="Node2D" unique_id=1661435808]
+script = ExtResource("1_fe5ph")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1289521886]
+offset_right = 1199.0
+offset_bottom = 719.0
+color = Color(0.40705615, 0.40705618, 0.40705615, 1)
+
+[node name="DeckZone" type="Node2D" parent="." unique_id=2026069107]
+
+[node name="DeckInfoLabel" type="Label" parent="DeckZone" unique_id=616343034]
+offset_left = 303.0
+offset_top = 16.0
+offset_right = 440.0
+offset_bottom = 84.0
+
+[node name="UnbeatenZone" type="Node2D" parent="." unique_id=1621557629]
+
+[node name="CardsContainer" type="Node2D" parent="UnbeatenZone" unique_id=1874438551]
+
+[node name="TitleLabel2" type="Label" parent="UnbeatenZone" unique_id=931210520]
+offset_left = 93.0
+offset_top = 300.0
+offset_right = 208.0
+offset_bottom = 355.0
+
+[node name="BeatenZone" type="Node2D" parent="." unique_id=1243806195]
+
+[node name="CardsContainer" type="Node2D" parent="BeatenZone" unique_id=1761449024]
+
+[node name="TitleLabel2" type="Label" parent="BeatenZone" unique_id=506031207]
+offset_left = 330.0
+offset_top = 276.0
+offset_right = 442.0
+offset_bottom = 335.0
+
+[node name="DiscardPile" type="Node2D" parent="." unique_id=1483992735]
+
+[node name="DiscardLabel" type="Label" parent="DiscardPile" unique_id=1098819185]
+offset_left = 745.0
+offset_top = 252.0
+offset_right = 879.0
+offset_bottom = 316.0
+
+[node name="PlayersContainer" type="Node2D" parent="." unique_id=946205160]
+
+[node name="Player1" parent="PlayersContainer" unique_id=795611862 instance=ExtResource("1_0jikm")]
+position = Vector2(81, 648)
+
+[node name="Player2" parent="PlayersContainer" unique_id=1704299944 instance=ExtResource("1_0jikm")]
+position = Vector2(1125, 651)
+
+[node name="Player3" parent="PlayersContainer" unique_id=1325907121 instance=ExtResource("1_0jikm")]
+position = Vector2(1121, 77)
+
+[node name="Player4" parent="PlayersContainer" unique_id=226845904 instance=ExtResource("1_0jikm")]
+position = Vector2(591, 79)
+
+[node name="Player5" parent="PlayersContainer" unique_id=970597554 instance=ExtResource("1_0jikm")]
+position = Vector2(75, 82)
+
+[node name="Player6" parent="PlayersContainer" unique_id=1648383722 instance=ExtResource("1_0jikm")]
+position = Vector2(592, 649)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1780044348]
+
+[node name="StatusLabel" type="Label" parent="UI" unique_id=508710957]
+offset_left = 1335.0
+offset_top = 274.0
+offset_right = 1529.0
+offset_bottom = 344.0
+
+[node name="BtnDanhGui" type="Button" parent="UI" unique_id=2003363597]
+offset_left = 880.0
+offset_top = 634.0
+offset_right = 972.0
+offset_bottom = 694.0
+text = "Đánh
+"
+
+[node name="BtnChan" type="Button" parent="UI" unique_id=662319486]
+offset_left = 879.0
+offset_top = 634.0
+offset_right = 971.0
+offset_bottom = 696.0
+text = "Chặn
+"
+
+[node name="BtnThoi" type="Button" parent="UI" unique_id=2089248655]
+offset_left = 206.0
+offset_top = 636.0
+offset_right = 295.0
+offset_bottom = 698.0
+text = "Thôi
+"
+
+[node name="BtnBe" type="Button" parent="UI" unique_id=339374041]
+offset_left = 206.0
+offset_top = 635.0
+offset_right = 296.0
+offset_bottom = 697.0
+text = "Bê"
+
+[node name="DietGameManager" type="Node" parent="." unique_id=989256507]
+script = ExtResource("2_fe5ph")
+
+[connection signal="pressed" from="UI/BtnDanhGui" to="." method="_on_btn_danh_gui_pressed"]
+[connection signal="pressed" from="UI/BtnChan" to="." method="_on_btn_chan_pressed"]
+[connection signal="pressed" from="UI/BtnThoi" to="." method="_on_btn_thoi_pressed"]
+[connection signal="pressed" from="UI/BtnBe" to="." method="_on_btn_be_pressed"]

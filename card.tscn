@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://cp52sd2hyfsgc"]
+
+[ext_resource type="Script" uid="uid://cqfgdm8lxypaw" path="res://card.gd" id="1_kikvd"]
+[ext_resource type="Texture2D" uid="uid://d2usiwtaieb0f" path="res://cards/3_D.png" id="2_rjlel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cf2rs"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Card" type="Node2D" unique_id=1671955525]
+position = Vector2(0, 1)
+script = ExtResource("1_kikvd")
+
+[node name="Panel" type="Panel" parent="." unique_id=1202807840]
+offset_right = 89.0
+offset_bottom = 113.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_cf2rs")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=161297031]
+texture_filter = 1
+position = Vector2(44.374996, 56.249996)
+scale = Vector2(1.2499999, 1.2499999)
+texture = ExtResource("2_rjlel")
+
+[node name="Button" type="Button" parent="." unique_id=1836826518]
+offset_right = 71.0
+offset_bottom = 90.0
+scale = Vector2(1.25, 1.25)
+flat = true
+metadata/_edit_use_anchors_ = true

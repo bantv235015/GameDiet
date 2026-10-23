@@ -1,0 +1,256 @@
+# diet_player.gd
+extends Node2D
+class_name DietPlayer
+
+enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
+
+var my_cards: Array = []          # Array[Card]
+var is_bot: bool = false
+var is_local: bool = false
+var player_name: String = "Player"
+var peer_id: int = 0
+var seat_pos: SeatPos = SeatPos.BOTTOM
+var is_finished: bool = false     # Đã hết bài và thắng
+var finish_rank: int = 0          # Thứ hạng về đích (1, 2, 3...)
+var has_said_thoi: bool = false   # Đã bấm "Thôi" trong lượt hiện tại
+var has_custom_order: bool = false
+var avatar_path: String = ""
+
+const CARD_SPACING_BOTTOM := 60.0
+const CARD_SPACING_OTHER := 18.0
+
+@onready var avatar_sprite: Sprite2D = $Sprite2D if has_node("Sprite2D") else null
+@onready var name_label: Label = $NameLabel if has_node("NameLabel") else null
+
+func set_avatar(path: String) -> void:
+	avatar_path = path
+	if not is_node_ready():
+		await ready
+	if avatar_sprite:
+		var tex := UserProfile.get_avatar_texture(path)
+		if tex:
+			avatar_sprite.texture = tex
+			# Chuẩn hóa kích thước hiển thị của Avatar (64x64)
+			var sz := tex.get_size()
+			if sz.x > 0 and sz.y > 0:
+				avatar_sprite.scale = Vector2(64.0, 64.0) / sz
+				
+func _destroy_card_immediately(c: Node) -> void:
+	if is_instance_valid(c):
+		c.hide()
+		if c.get_parent() == self:
+			remove_child(c)
+		c.queue_free()
+
+func new_game() -> void:
+	for c in my_cards:
+		_destroy_card_immediately(c)
+	my_cards.clear()
+	# Dọn sạch mọi node Card mồ côi (nếu có) còn sót lại trong Player
+	for child in get_children():
+		if child is Card:
+			_destroy_card_immediately(child)
+	is_finished = false
+	finish_rank = 0
+	has_said_thoi = false
+	has_custom_order = false
+
+func nhan_bai(card: Card) -> void:
+	my_cards.append(card)
+	card.reparent(self)
+	_connect_card_drag_signals(card)
+
+func _connect_card_drag_signals(c: Card) -> void:
+	if not c.drag_started.is_connected(_on_card_drag_started):
+		c.drag_started.connect(_on_card_drag_started)
+	if not c.drag_moved.is_connected(_on_card_drag_moved):
+		c.drag_moved.connect(_on_card_drag_moved)
+	if not c.drag_ended.is_connected(_on_card_drag_ended):
+		c.drag_ended.connect(_on_card_drag_ended)
+		
+func sap_xep(trump_kind: String = "") -> void:
+	my_cards.sort_custom(func(a, b):
+		var a_trump = (a.kind == trump_kind)
+		var b_trump = (b.kind == trump_kind)
+		if a_trump != b_trump:
+			return not a_trump # Xếp bài thường bên trái, bài Chủ bên phải
+		var av := DietEval.effective_val(a.value)
+		var bv := DietEval.effective_val(b.value)
+		if av != bv:
+			return av < bv
+		return a.kind < b.kind
+	)
+
+func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_sort: bool = false) -> void:
+	if force_sort or not has_custom_order:
+		sap_xep(trump_kind)
+
+	var n := my_cards.size()
+	if n == 0:
+		return
+
+	var is_vertical := (seat_pos == SeatPos.LEFT or seat_pos == SeatPos.RIGHT)
+	var spacing := CARD_SPACING_BOTTOM if seat_pos == SeatPos.BOTTOM else CARD_SPACING_OTHER
+	var start_offset := -((n - 1) * spacing) / 2.0
+
+	# Đếm số node không phải Card (như Sprite2D, NameLabel) để không đẩy Card xuống dưới chúng
+	var non_card_count := 0
+	for child in get_children():
+		if not (child is Card):
+			non_card_count += 1
+
+	for i in range(n):
+		var c: Card = my_cards[i]
+		_connect_card_drag_signals(c)
+
+		# Đặt thứ tự trong Scene Tree SAU Sprite2D và NameLabel
+		var target_tree_idx := mini(non_card_count + i, get_child_count() - 1)
+		move_child(c, target_tree_idx)
+
+		c.set_face_up(is_local)
+		c.interactable = is_local
+		# Cộng thêm 1 vào base_z_index để lá bài đầu tiên (i=0) luôn nằm TRÊN Avatar (vốn có z_index = 0)
+		c.base_z_index = i + 1
+		if not c.is_dragging and not c.is_hovered:
+			c.z_index = c.base_z_index
+
+		var new_base_pos := Vector2.ZERO
+		if is_vertical:
+			new_base_pos = Vector2(0, start_offset + i * spacing)
+			c.base_rot_deg = 90.0
+		else:
+			new_base_pos = Vector2(start_offset + i * spacing, 0)
+			var fan_angle := (i - (n - 1) / 2.0) * 1.2 if is_local else 0.0
+			c.base_rot_deg = fan_angle
+
+		# Nếu lá bài mới vừa được tạo (đang ở Vector2.ZERO) hoặc là bài của đối thủ -> Đặt thẳng vào vị trí chuẩn
+		var is_newly_spawned := (c.base_pos == Vector2.ZERO and c.position == Vector2.ZERO)
+		c.base_pos = new_base_pos
+
+		if not preserve_selection:
+			c.is_choose = false
+
+		if not is_local or is_newly_spawned:
+			c.position = c.base_pos + (Vector2(0, Card.LIFT_Y) if (c.is_choose and is_local) else Vector2.ZERO)
+			c.rotation_degrees = c.base_rot_deg
+
+	for c in my_cards:
+		if c.is_dragging:
+			move_child(c, get_child_count() - 1)
+			c.z_index = 100
+			
+func _on_card_drag_started(dragged_card: Card) -> void:
+	if not is_local:
+		return
+	move_child(dragged_card, my_cards.size() - 1)
+
+func _on_card_drag_moved(dragged_card: Card) -> void:
+	if not is_local or my_cards.size() <= 1:
+		return
+	var cur_idx := my_cards.find(dragged_card)
+	if cur_idx < 0:
+		return
+
+	var n := my_cards.size()
+	var spacing := CARD_SPACING_BOTTOM
+	var start_offset := -((n - 1) * spacing) / 2.0
+
+	# Tính slot index mới dựa trên tọa độ X cục bộ của lá bài đang kéo
+	var target_idx := clampi(roundi((dragged_card.position.x - start_offset) / spacing), 0, n - 1)
+	if target_idx != cur_idx:
+		has_custom_order = true
+		my_cards.remove_at(cur_idx)
+		my_cards.insert(target_idx, dragged_card)
+		show_bai("", true, false)
+
+func _on_card_drag_ended(_dragged_card: Card) -> void:
+	if not is_local:
+		return
+	show_bai("", true, false)
+	
+func update_info_label(role_tag: String = "", chose_be: bool = false) -> void:
+	if not name_label:
+		return
+	var txt := "%s (%d lá)" % [player_name, my_cards.size()]
+	if is_finished:
+		txt = "%s - 🏅 Hạng %d" % [player_name, finish_rank]
+	elif chose_be:
+		txt += "\n[📥 ĐÃ CHỌN BÊ - Chờ gửi bài]"
+	elif not role_tag.is_empty():
+		txt += "\n[%s]" % role_tag
+	elif has_said_thoi:
+		txt += "\n[Đã Thôi]"
+	name_label.text = txt
+
+func sync_dummy_cards(count: int) -> void:
+	if is_local:
+		return
+	for c in my_cards:
+		_destroy_card_immediately(c)
+	my_cards.clear()
+	for child in get_children():
+		if child is Card:
+			_destroy_card_immediately(child)
+
+	for i in range(count):
+		var c: Card = preload("res://card.tscn").instantiate()
+		add_child(c)
+		c.setup(3, 'D', false)
+		my_cards.append(c)
+	show_bai("", false, false)
+	
+# Trong game Diệt mỗi thao tác chỉ đánh/chặn 1 lá bài
+# Nếu người chơi lỡ tích chọn nhiều lá thì lấy lá đầu tiên được chọn
+func get_single_chosen_card() -> Card:
+	for c in my_cards:
+		if c.is_choose:
+			return c
+	return null
+	
+func get_chosen_cards() -> Array[Card]:
+	var res: Array[Card] = []
+	for c in my_cards:
+		if c.is_choose:
+			res.append(c)
+	return res
+	
+func remove_single_card(card: Card, trump_kind: String = "") -> void:
+	my_cards.erase(card)
+	_destroy_card_immediately(card)
+	show_bai(trump_kind, false)
+
+func remove_multiple_cards(cards: Array, trump_kind: String = "") -> void:
+	for c in cards:
+		my_cards.erase(c)
+		_destroy_card_immediately(c)
+	show_bai(trump_kind, false)
+# ==================== AI CHO BOT ====================
+# 1. Khi Bot là người mở màn lượt đánh: chọn lá nhỏ nhất (ưu tiên không phải Chủ)
+func bot_choose_initial_attack(trump_kind: String) -> Card:
+	if my_cards.is_empty():
+		return null
+	sap_xep(trump_kind)
+	return my_cards[0]
+
+# 2. Khi Bot là người Chặn: tìm lá nhỏ nhất chặn được target_card. Không có thì trả về null (để Bê)
+func bot_choose_defense(target_card: Dictionary, trump_kind: String) -> Card:
+	if my_cards.is_empty():
+		return null
+	sap_xep(trump_kind)
+	for c in my_cards:
+		if DietEval.can_beat(c, target_card, trump_kind):
+			return c
+	return null
+
+# 3. Khi Bot là người Gửi bài: tìm lá có value nằm trong round_value_map (tránh gửi lá Chủ to khi bộ bài còn nhiều)
+func bot_choose_throw_in(round_value_map: Dictionary, trump_kind: String, deck_remaining: int) -> Card:
+	if my_cards.is_empty():
+		return null
+	sap_xep(trump_kind)
+	for c in my_cards:
+		if DietEval.can_hit(c, round_value_map):
+			# Nếu còn bài bốc thì Bot giữ lại lá Chủ lớn (> 10) không gửi phí
+			if deck_remaining > 0 and c.kind == trump_kind and DietEval.effective_val(c.value) > 10:
+				continue
+			return c
+	return null
