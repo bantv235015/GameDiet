@@ -9,6 +9,8 @@ signal drag_ended(card: Card)
 @export var value: int = 0     # 3..14 (A=14), 15 = heo (2)
 @export var kind: String = ""  # 'A' ♥, 'B' ♦, 'C' ♣, 'D' ♠
 
+const OLD_SIZE := Vector2(1920.0, 1080.0)
+
 const CARD_FOLDER_PATH := "res://cards/"
 const CARD_BACK_PATH := "res://cards/red_back_card.png"
 const LIFT_Y := -24.0
@@ -39,8 +41,23 @@ var _idle_phase: float = 0.0
 @onready var sprite: Sprite2D = $Sprite2D if has_node("Sprite2D") else null
 @onready var btn: Button = $Button if has_node("Button") else null
 
+# ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
+func get_new_size() -> Vector2:
+	return get_viewport_rect().size
+
+func calc_pos(pos: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * pos / OLD_SIZE
+
+func calc_size(sz: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * sz / OLD_SIZE
+
 func _ready() -> void:
 	_idle_phase = randf() * TAU
+	if base_scale == Vector2.ONE:
+		base_scale = calc_size(Vector2.ONE)
+		scale = base_scale
 	if btn:
 		btn.flat = true
 		btn.focus_mode = Control.FOCUS_NONE
@@ -86,12 +103,12 @@ func _process(delta: float) -> void:
 	# 2. XỬ LÝ KHI ĐỨNG YÊN / DI CHUỘT (HOVER) / CHỌN BÀI
 	var target_pos := base_pos
 	if is_choose:
-		target_pos.y += LIFT_Y
+		target_pos.y += calc_pos(Vector2(0.0, LIFT_Y)).y
 	elif is_hovered:
-		target_pos.y += HOVER_LIFT_Y
+		target_pos.y += calc_pos(Vector2(0.0, HOVER_LIFT_Y)).y
 
 	# Nhịp thở nhẹ kiểu Balatro khi bài nằm trên tay
-	var idle_bob := sin(Time.get_ticks_msec() * 0.0005 + _idle_phase) * 0.5
+	var idle_bob := sin(Time.get_ticks_msec() * 0.0005 + _idle_phase) * calc_size(Vector2(0.0, 0.5)).y
 	target_pos.y += idle_bob
 
 	position = position.lerp(target_pos, min(1.0, delta * 18.0))
@@ -146,7 +163,8 @@ func _on_btn_gui_input(event: InputEvent) -> void:
 				set_choose(not is_choose)
 
 	elif event is InputEventMouseMotion and is_pressing and not is_dragging:
-		if get_global_mouse_position().distance_to(_press_mouse_pos) >= DRAG_THRESHOLD:
+		var scaled_drag_threshold := calc_size(Vector2(DRAG_THRESHOLD, 0.0)).x
+		if get_global_mouse_position().distance_to(_press_mouse_pos) >= scaled_drag_threshold:
 			is_dragging = true
 			z_index = 100 # Nổi lên trên tất cả lá bài khác khi kéo
 			drag_started.emit(self)
@@ -162,7 +180,7 @@ func play_slam_animation(from_global_pos: Vector2, target_local_pos: Vector2, de
 
 	# Khi còn ở trên tay người chơi thì lá bài to (1.15x), khi bay ra bàn thì thu nhỏ dần về base_scale (ví dụ 0.78x)
 	var final_scale := base_scale
-	scale = Vector2(1.15, 1.15)
+	scale = calc_size(Vector2(1.15, 1.15))
 	var random_tilt := randf_range(-4.5, 4.5)
 	rotation_degrees = randf_range(-18.0, 18.0)
 

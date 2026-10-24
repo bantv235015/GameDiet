@@ -1,16 +1,58 @@
 # diet_menu.gd
 extends Control
 
+const OLD_SIZE := Vector2(1920.0, 1080.0)
+
+@onready var menu_bg2: Sprite2D = $MenuBg2 if has_node("MenuBg2") else null
+@onready var main_margin: MarginContainer = $MarginContainer if has_node("MarginContainer") else null
+@onready var title_margin: MarginContainer = $MarginContainer/VBoxContainer/MarginContainer
 @onready var ip_input: LineEdit = $MarginContainer/VBoxContainer/HBoxContainer/IPInput
-@onready var status: Label = $MarginContainer/VBoxContainer/Status
+@onready var status: Label = $Status
+@onready var title_label: Label = $MarginContainer/VBoxContainer/MarginContainer/TitleLabel
+@onready var btn_offline: Button = $MarginContainer/VBoxContainer/BtnOffline
+@onready var btn_host: Button = $MarginContainer/VBoxContainer/BtnHost
+@onready var btn_join: Button = $MarginContainer/VBoxContainer/HBoxContainer/BtnJoin
 
 # UI Quản lý người dùng ở góc trên bên trái (Tự động khởi tạo)
+var profile_panel: PanelContainer
 var avatar_btn: TextureButton
 var name_btn: Button
 var name_edit: LineEdit
 var avatar_popup: PanelContainer
 
+var _orig_saved: bool = false
+var _bg_orig_pos: Vector2 = Vector2.ZERO
+var _bg_orig_scale: Vector2 = Vector2.ONE
+var _margin_orig_pos: Vector2 = Vector2.ZERO
+var _margin_orig_size: Vector2 = Vector2.ZERO
+var _status_orig_size: Vector2 = Vector2.ZERO
+var _status_orig_pos: Vector2 = Vector2.ZERO
+var _title_margin_orig_bot: int = 0
+
+# ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
+func get_new_size() -> Vector2:
+	return get_viewport_rect().size
+
+func calc_pos(pos: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * pos / OLD_SIZE
+
+func calc_size(sz: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * sz / OLD_SIZE
+
+func calc_num(num: int) -> int:
+	var new_size := get_new_size()
+	return new_size.x * num / OLD_SIZE.x
+
+func resize_node_font(node) -> void:
+	var new_size := get_new_size()
+	var temp = new_size.x / OLD_SIZE.x
+	node.add_theme_font_size_override("font_size", node.get_theme_font_size("font_size") * temp)
+	return
+
 func _ready() -> void:
+	_save_orig_layout()
 	if ip_input:
 		ip_input.text = ""
 		if not ip_input.gui_input.is_connected(_on_ip_input_gui_input):
@@ -18,6 +60,47 @@ func _ready() -> void:
 	_build_top_left_profile_ui()
 	_build_avatar_selector_popup()
 	_refresh_profile_display()
+	_resize_menu_nodes()
+	if not get_tree().root.size_changed.is_connected(_resize_menu_nodes):
+		get_tree().root.size_changed.connect(_resize_menu_nodes)
+
+func _save_orig_layout() -> void:
+	if _orig_saved:
+		return
+	_orig_saved = true
+	if menu_bg2:
+		_bg_orig_pos = menu_bg2.position
+		_bg_orig_scale = menu_bg2.scale
+	if main_margin:
+		_margin_orig_pos = main_margin.position
+		_margin_orig_size = main_margin.size
+	if title_margin:
+		_title_margin_orig_bot = title_margin.get_theme_constant("margin_bottom")
+	if status:
+		_status_orig_size = status.size
+		_status_orig_pos = status.position
+
+func _resize_menu_nodes() -> void:
+	_save_orig_layout()
+	if menu_bg2:
+		menu_bg2.position = calc_pos(_bg_orig_pos)
+		menu_bg2.scale = calc_size(_bg_orig_scale)
+	if profile_panel:
+		profile_panel.position = calc_pos(Vector2(40.0, 40.0))
+		profile_panel.scale = calc_size(Vector2.ONE)
+	if avatar_popup:
+		avatar_popup.position = calc_pos(Vector2(20.0, 95.0))
+		avatar_popup.scale = calc_size(Vector2.ONE)
+	if status:
+		status.size = calc_size(_status_orig_size)
+		status.position = calc_pos(_status_orig_pos)
+	for node in [btn_offline, btn_host, btn_join, ip_input, title_label, status]:
+		if node: resize_node_font(node)
+	if title_margin:
+		title_margin.add_theme_constant_override("margin_bottom", calc_num(_title_margin_orig_bot))
+	if main_margin:
+		main_margin.position = calc_pos(_margin_orig_pos)
+		main_margin.set_size(calc_size(_margin_orig_size))
 
 func _is_web_or_mobile_browser() -> bool:
 	return OS.has_feature("web")
@@ -33,19 +116,20 @@ func _on_ip_input_gui_input(event: InputEvent) -> void:
 			ip_input.text = String(res).strip_edges().to_upper()
 	elif is_tap:
 		DisplayServer.virtual_keyboard_show(ip_input.text)
-		
+
 # ===== DỰNG GIAO DIỆN QUẢN LÝ NGƯỜI DÙNG Ở GÓC TRÊN BÊN TRÁI =====
 func _build_top_left_profile_ui() -> void:
-	var panel := PanelContainer.new()
-	panel.position = Vector2(40, 40)
-	add_child(panel)
+	profile_panel = PanelContainer.new()
+	profile_panel.position = calc_pos(Vector2(40, 40))
+	profile_panel.scale = calc_size(Vector2.ONE)
+	add_child(profile_panel)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 10)
 	margin.add_theme_constant_override("margin_right", 14)
 	margin.add_theme_constant_override("margin_top", 8)
 	margin.add_theme_constant_override("margin_bottom", 8)
-	panel.add_child(margin)
+	profile_panel.add_child(margin)
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 12)
@@ -90,7 +174,8 @@ func _build_top_left_profile_ui() -> void:
 func _build_avatar_selector_popup() -> void:
 	avatar_popup = PanelContainer.new()
 	avatar_popup.visible = false
-	avatar_popup.position = Vector2(20, 95)
+	avatar_popup.position = calc_pos(Vector2(20, 95))
+	avatar_popup.scale = calc_size(Vector2.ONE)
 	avatar_popup.z_index = 50
 	add_child(avatar_popup)
 

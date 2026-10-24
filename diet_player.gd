@@ -4,6 +4,8 @@ class_name DietPlayer
 
 enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
 
+const OLD_SIZE := Vector2(1920.0, 1080.0)
+
 var my_cards: Array = []          # Array[Card]
 var is_bot: bool = false
 var is_local: bool = false
@@ -22,6 +24,51 @@ const CARD_SPACING_OTHER := 18.0
 @onready var avatar_sprite: Sprite2D = $Sprite2D if has_node("Sprite2D") else null
 @onready var name_label: Label = $NameLabel if has_node("NameLabel") else null
 
+var _orig_saved: bool = false
+var _avatar_orig_pos: Vector2 = Vector2.ZERO
+var _label_orig_pos: Vector2 = Vector2.ZERO
+var _label_orig_scale: Vector2 = Vector2.ONE
+
+# ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
+func get_new_size() -> Vector2:
+	return get_viewport_rect().size
+
+func calc_pos(pos: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * pos / OLD_SIZE
+
+func calc_size(sz: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * sz / OLD_SIZE
+
+func _ready() -> void:
+	_save_orig_nodes()
+	resize_player_nodes()
+	if not get_tree().root.size_changed.is_connected(resize_player_nodes):
+		get_tree().root.size_changed.connect(resize_player_nodes)
+
+func _save_orig_nodes() -> void:
+	if _orig_saved:
+		return
+	_orig_saved = true
+	if avatar_sprite:
+		_avatar_orig_pos = avatar_sprite.position
+	if name_label:
+		_label_orig_pos = name_label.position
+		_label_orig_scale = name_label.scale
+
+func resize_player_nodes() -> void:
+	_save_orig_nodes()
+	if avatar_sprite:
+		avatar_sprite.position = calc_pos(_avatar_orig_pos)
+		if avatar_sprite.texture:
+			var sz := avatar_sprite.texture.get_size()
+			if sz.x > 0 and sz.y > 0:
+				avatar_sprite.scale = calc_size(Vector2(200.0, 200.0)) / sz
+	if name_label:
+		name_label.position = calc_pos(_label_orig_pos)
+		name_label.scale = calc_size(_label_orig_scale)
+
 func set_avatar(path: String) -> void:
 	avatar_path = path
 	if not is_node_ready():
@@ -30,11 +77,11 @@ func set_avatar(path: String) -> void:
 		var tex = UserProfile.get_avatar_texture(path)
 		if tex:
 			avatar_sprite.texture = tex
-			# Chuẩn hóa kích thước hiển thị của Avatar (64x64)
+			# Chuẩn hóa kích thước hiển thị của Avatar theo tỷ lệ màn hình mới
 			var sz = tex.get_size()
 			if sz.x > 0 and sz.y > 0:
-				avatar_sprite.scale = Vector2(200, 200) / sz
-				
+				avatar_sprite.scale = calc_size(Vector2(200.0, 200.0)) / sz
+
 func _destroy_card_immediately(c: Node) -> void:
 	if is_instance_valid(c):
 		c.hide()
@@ -67,7 +114,7 @@ func _connect_card_drag_signals(c: Card) -> void:
 		c.drag_moved.connect(_on_card_drag_moved)
 	if not c.drag_ended.is_connected(_on_card_drag_ended):
 		c.drag_ended.connect(_on_card_drag_ended)
-		
+
 func sap_xep(trump_kind: String = "") -> void:
 	my_cards.sort_custom(func(a, b):
 		var a_trump = (a.kind == trump_kind)
@@ -84,16 +131,17 @@ func sap_xep(trump_kind: String = "") -> void:
 func get_base_pos() -> Vector2:
 	#enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
 	var size = 100
-	if (seat_pos == SeatPos.BOTTOM): return Vector2(0, (-2) * size)
-	elif (seat_pos == SeatPos.RIGHT): return Vector2((-1) * size, 0)
-	elif (seat_pos == SeatPos.TOP_RIGHT): return Vector2(size * -0.75, size * 0.75)
-	elif (seat_pos == SeatPos.TOP): return Vector2(0, size)
-	elif (seat_pos == SeatPos.TOP_LEFT): return Vector2(size * 0.75, size * 0.75)
-	elif (seat_pos == SeatPos.LEFT): return Vector2(2 * size, 0)
-	return Vector2(0, 0)
-	
+	var raw_pos := Vector2.ZERO
+	if (seat_pos == SeatPos.BOTTOM): raw_pos = Vector2(0, (-2) * size)
+	elif (seat_pos == SeatPos.RIGHT): raw_pos = Vector2((-1) * size, 0)
+	elif (seat_pos == SeatPos.TOP_RIGHT): raw_pos = Vector2(size * -0.75, size * 0.75)
+	elif (seat_pos == SeatPos.TOP): raw_pos = Vector2(0, size)
+	elif (seat_pos == SeatPos.TOP_LEFT): raw_pos = Vector2(size * 0.75, size * 0.75)
+	elif (seat_pos == SeatPos.LEFT): raw_pos = Vector2(2 * size, 0)
+	return calc_pos(raw_pos)
 
 func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_sort: bool = false) -> void:
+	resize_player_nodes()
 	if force_sort or not has_custom_order:
 		sap_xep(trump_kind)
 
@@ -102,7 +150,8 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 		return
 
 	var is_vertical := (seat_pos == SeatPos.LEFT or seat_pos == SeatPos.RIGHT)
-	var spacing := CARD_SPACING_BOTTOM if seat_pos == SeatPos.BOTTOM else CARD_SPACING_OTHER
+	var raw_spacing := CARD_SPACING_BOTTOM if seat_pos == SeatPos.BOTTOM else CARD_SPACING_OTHER
+	var spacing := calc_size(Vector2(0.0, raw_spacing)).y if is_vertical else calc_size(Vector2(raw_spacing, 0.0)).x
 	var start_offset := -((n - 1) * spacing) / 2.0
 
 	# Đếm số node không phải Card (như Sprite2D, NameLabel) để không đẩy Card xuống dưới chúng
@@ -121,6 +170,7 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 
 		c.set_face_up(is_local)
 		c.interactable = is_local
+		c.base_scale = calc_size(Vector2.ONE)
 		# Cộng thêm 1 vào base_z_index để lá bài đầu tiên (i=0) luôn nằm TRÊN Avatar (vốn có z_index = 0)
 		c.base_z_index = i + 1
 		if not c.is_dragging and not c.is_hovered:
@@ -143,14 +193,16 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 			c.is_choose = false
 
 		if not is_local or is_newly_spawned:
-			c.position = c.base_pos + (Vector2(0, Card.LIFT_Y) if (c.is_choose and is_local) else Vector2.ZERO) + get_base_pos()
+			var lift_vec := calc_pos(Vector2(0.0, Card.LIFT_Y)) if (c.is_choose and is_local) else Vector2.ZERO
+			c.position = c.base_pos + lift_vec + get_base_pos()
 			c.rotation_degrees = c.base_rot_deg
+			c.scale = c.base_scale
 
 	for c in my_cards:
 		if c.is_dragging:
 			move_child(c, get_child_count() - 1)
 			c.z_index = 100
-			
+
 func _on_card_drag_started(dragged_card: Card) -> void:
 	if not is_local:
 		return
@@ -164,7 +216,7 @@ func _on_card_drag_moved(dragged_card: Card) -> void:
 		return
 
 	var n := my_cards.size()
-	var spacing := CARD_SPACING_BOTTOM
+	var spacing := calc_size(Vector2(CARD_SPACING_BOTTOM, 0.0)).x
 	var start_offset := -((n - 1) * spacing) / 2.0
 
 	# Tính slot index mới dựa trên tọa độ X cục bộ của lá bài đang kéo
@@ -179,7 +231,7 @@ func _on_card_drag_ended(_dragged_card: Card) -> void:
 	if not is_local:
 		return
 	show_bai("", true, false)
-	
+
 func update_info_label(role_tag: String = "", chose_be: bool = false) -> void:
 	if not name_label:
 		return
@@ -210,7 +262,7 @@ func sync_dummy_cards(count: int) -> void:
 		c.setup(3, 'D', false)
 		my_cards.append(c)
 	show_bai("", false, false)
-	
+
 # Trong game Diệt mỗi thao tác chỉ đánh/chặn 1 lá bài
 # Nếu người chơi lỡ tích chọn nhiều lá thì lấy lá đầu tiên được chọn
 func get_single_chosen_card() -> Card:
@@ -218,14 +270,14 @@ func get_single_chosen_card() -> Card:
 		if c.is_choose:
 			return c
 	return null
-	
+
 func get_chosen_cards() -> Array[Card]:
 	var res: Array[Card] = []
 	for c in my_cards:
 		if c.is_choose:
 			res.append(c)
 	return res
-	
+
 func remove_single_card(card: Card, trump_kind: String = "") -> void:
 	my_cards.erase(card)
 	_destroy_card_immediately(card)
@@ -236,6 +288,7 @@ func remove_multiple_cards(cards: Array, trump_kind: String = "") -> void:
 		my_cards.erase(c)
 		_destroy_card_immediately(c)
 	show_bai(trump_kind, false)
+
 # ==================== AI CHO BOT ====================
 # 1. Khi Bot là người mở màn lượt đánh: chọn lá nhỏ nhất (ưu tiên không phải Chủ)
 func bot_choose_initial_attack(trump_kind: String) -> Card:

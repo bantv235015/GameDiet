@@ -1,7 +1,12 @@
 # diet_game.gd
 extends Node2D
 
+const OLD_SIZE := Vector2(1920.0, 1080.0)
+
+@onready var color_rect: ColorRect = $ColorRect if has_node("ColorRect") else null
+@onready var menu_bg: Sprite2D = $MenuBg if has_node("MenuBg") else null
 @onready var gm: DietGameManager = $DietGameManager
+@onready var players_container: Node2D = $PlayersContainer if has_node("PlayersContainer") else null
 @onready var all_seat_nodes: Array[DietPlayer] = [
 	$PlayersContainer/Player1,
 	$PlayersContainer/Player2,
@@ -14,8 +19,10 @@ extends Node2D
 @onready var deck_info_label: Label = $DeckZone/DeckInfoLabel
 @onready var unbeaten_zone: Node2D = $UnbeatenZone
 @onready var unbeaten_container: Node2D = $UnbeatenZone/CardsContainer
+@onready var unbeaten_title: Label = $UnbeatenZone/TitleLabel2 if has_node("UnbeatenZone/TitleLabel2") else null
 @onready var beaten_zone: Node2D = $BeatenZone
 @onready var beaten_container: Node2D = $BeatenZone/CardsContainer
+@onready var beaten_title: Label = $BeatenZone/TitleLabel2 if has_node("BeatenZone/TitleLabel2") else null
 @onready var discard_pile: Node2D = $DiscardPile
 @onready var discard_label: Label = $DiscardPile/DiscardLabel
 
@@ -28,13 +35,106 @@ extends Node2D
 var active_players: Array[DietPlayer] = []
 var _prev_queue_count: int = 0
 var _prev_stack_count: int = 0
+var _orig_transforms: Dictionary = {}
 
 # Khoảng cách hẹp chỉ đủ nhìn rõ góc hiển thị giá trị và chất của lá bài
 const COMPACT_OFFSET_X := 28.0
 const PAIR_DEFEND_OFFSET := Vector2(18.0, 14.0)
 const PAIR_GROUP_STEP_X := 46.0
 
+# ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
+func get_new_size() -> Vector2:
+	return get_viewport_rect().size
+
+func calc_pos(pos: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * pos / OLD_SIZE
+
+func calc_size(sz: Vector2) -> Vector2:
+	var new_size := get_new_size()
+	return new_size * sz / OLD_SIZE
+
+func _save_node_orig(node: Node) -> void:
+	if node == null:
+		return
+	var id := node.get_instance_id()
+	if _orig_transforms.has(id):
+		return
+	if node is Control:
+		var ctrl := node as Control
+		var orig_left := ctrl.anchor_left * OLD_SIZE.x + ctrl.offset_left
+		var orig_top := ctrl.anchor_top * OLD_SIZE.y + ctrl.offset_top
+		var orig_right := ctrl.anchor_right * OLD_SIZE.x + ctrl.offset_right
+		var orig_bottom := ctrl.anchor_bottom * OLD_SIZE.y + ctrl.offset_bottom
+		var pos := Vector2(orig_left, orig_top) if (ctrl.anchor_right > 0.0 or ctrl.anchor_bottom > 0.0) else ctrl.position
+		var sz := Vector2(orig_right - orig_left, orig_bottom - orig_top) if (ctrl.anchor_right > 0.0 or ctrl.anchor_bottom > 0.0) else ctrl.size
+		_orig_transforms[id] = {
+			"pos": pos,
+			"size": sz,
+			"scale": ctrl.scale
+		}
+	elif node is Node2D:
+		var n2d := node as Node2D
+		_orig_transforms[id] = {
+			"pos": n2d.position,
+			"scale": n2d.scale
+		}
+
+func _resize_single_node(node: Node, scale_node2d: bool = false) -> void:
+	if node == null:
+		return
+	_save_node_orig(node)
+	var orig: Dictionary = _orig_transforms[node.get_instance_id()]
+	if node is Control:
+		var ctrl := node as Control
+		ctrl.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		ctrl.position = calc_pos(orig.pos)
+		if ctrl is ColorRect:
+			ctrl.size = calc_size(orig.size)
+			ctrl.scale = orig.scale
+		else:
+			ctrl.size = orig.size
+			ctrl.scale = calc_size(orig.scale)
+	elif node is Node2D:
+		var n2d := node as Node2D
+		n2d.position = calc_pos(orig.pos)
+		if scale_node2d:
+			n2d.scale = calc_size(orig.scale)
+
+func _resize_all_scene_nodes() -> void:
+	# 1. Nền bàn chơi
+	_resize_single_node(color_rect)
+	_resize_single_node(menu_bg, true)
+
+	# 2. Các vùng bài trên bàn (Giữ scale = 1 cho Node2D cha để không làm méo lá bài khi xoay, chỉ scale vị trí và nhãn chữ)
+	_resize_single_node(deck_zone, false)
+	_resize_single_node(deck_info_label)
+
+	_resize_single_node(unbeaten_zone, false)
+	_resize_single_node(unbeaten_container, false)
+	_resize_single_node(unbeaten_title)
+
+	_resize_single_node(beaten_zone, false)
+	_resize_single_node(beaten_container, false)
+	_resize_single_node(beaten_title)
+
+	_resize_single_node(discard_pile, false)
+	_resize_single_node(discard_label)
+
+	_resize_single_node(players_container, false)
+
+	# 3. Các nút bấm và nhãn trạng thái trên UI CanvasLayer
+	_resize_single_node(status_label)
+	_resize_single_node(btn_danh_gui)
+	_resize_single_node(btn_chan)
+	_resize_single_node(btn_thoi)
+	_resize_single_node(btn_be)
+
 func _ready() -> void:
+	_resize_all_scene_nodes()
+	if not get_tree().root.size_changed.is_connected(_on_viewport_size_changed):
+		get_tree().root.size_changed.connect(_on_viewport_size_changed)
+
 	var is_host := true
 	var my_id := 1
 
@@ -72,6 +172,11 @@ func _ready() -> void:
 		_on_status_message("Đang chờ chủ phòng chia bài...")
 		gm.notify_client_ready()
 
+func _on_viewport_size_changed() -> void:
+	_position_zones_and_seats()
+	_render_unbeaten_queue(gm.hit_queue)
+	_render_beaten_stack(gm.beaten_stack)
+
 func _configure_seats_on_host(my_id: int) -> void:
 	if DietNetwork.is_online and not DietNetwork.lobby_slots.is_empty():
 		var slots = DietNetwork.lobby_slots
@@ -100,23 +205,15 @@ func _configure_seats_on_host(my_id: int) -> void:
 			active_players[i].player_name = "Bot %d" % i
 			if not av_list.is_empty():
 				active_players[i].set_avatar(av_list[i % av_list.size()])
-				
+
 # Định vị bài của tôi, vùng Bài Đã Diệt, vùng Bài Chưa Diệt và các đối thủ
 func _position_zones_and_seats() -> void:
-	var vp := get_viewport_rect().size
+	_resize_all_scene_nodes()
+
+	var vp := get_new_size()
 	var center := vp / 2.0
 
-	## 1. Đặt vị trí Vùng Bài Đã Diệt: ở phía BÊN PHẢI, BÊN TRÊN bài của tôi
-	#beaten_zone.position = Vector2(center.x + 115.0, vp.y - 255.0)
-#
-	## 2. Đặt vị trí Vùng Bài Chưa Diệt: ở góc BÊN TRÁI, BÊN TRÊN của vùng Bài Đã Diệt
-	#unbeaten_zone.position = Vector2(center.x - 165.0, vp.y - 345.0)
-#
-	## 3. Đặt vị trí Bài Bốc và Discard Pile cân đối bên trong bàn
-	#deck_zone.position = Vector2(235.0, center.y - 80.0)
-	#discard_pile.position = Vector2(vp.x - 235.0, center.y - 80.0)
-
-	# 4. Sắp xếp ghế đối xứng quanh tâm bàn
+	# 4. Sắp xếp ghế đối xứng quanh tâm bàn theo tỷ lệ màn hình mới
 	var my_idx := gm.get_local_player_idx()
 	if my_idx < 0:
 		my_idx = 0
@@ -130,17 +227,18 @@ func _position_zones_and_seats() -> void:
 		p.position = presets[rel].pos
 		p.seat_pos = presets[rel].seat_type
 		p.show_bai(gm.trump_kind)
-		
-func _get_seat_presets(n: int, vp: Vector2, center: Vector2) -> Array:
-	var margin_x := 100.0 # Cách lề trái & lề phải đúng 175px (đối xứng qua center.x)
-	var margin_y := 100.0 # Cách lề trên & lề dưới đúng 135px (đối xứng qua center.y)
 
-	var bottom := {"pos": Vector2(center.x, vp.y - margin_y), "seat_type": DietPlayer.SeatPos.BOTTOM}
-	var right := {"pos": Vector2(vp.x - margin_x, center.y), "seat_type": DietPlayer.SeatPos.RIGHT}
-	var top := {"pos": Vector2(center.x, margin_y), "seat_type": DietPlayer.SeatPos.TOP}
-	var left := {"pos": Vector2(margin_x, center.y), "seat_type": DietPlayer.SeatPos.LEFT}
-	var top_right := {"pos": Vector2(center.x + 250.0, margin_y + 10.0), "seat_type": DietPlayer.SeatPos.TOP_RIGHT}
-	var top_left := {"pos": Vector2(center.x - 250.0, margin_y + 10.0), "seat_type": DietPlayer.SeatPos.TOP_LEFT}
+func _get_seat_presets(n: int, _vp: Vector2, _center: Vector2) -> Array:
+	var old_center := OLD_SIZE / 2.0
+	var margin_x := 100.0
+	var margin_y := 100.0
+
+	var bottom := {"pos": calc_pos(Vector2(old_center.x, OLD_SIZE.y - margin_y)), "seat_type": DietPlayer.SeatPos.BOTTOM}
+	var right := {"pos": calc_pos(Vector2(OLD_SIZE.x - margin_x, old_center.y)), "seat_type": DietPlayer.SeatPos.RIGHT}
+	var top := {"pos": calc_pos(Vector2(old_center.x, margin_y)), "seat_type": DietPlayer.SeatPos.TOP}
+	var left := {"pos": calc_pos(Vector2(margin_x, old_center.y)), "seat_type": DietPlayer.SeatPos.LEFT}
+	var top_right := {"pos": calc_pos(Vector2(old_center.x + 250.0, margin_y + 10.0)), "seat_type": DietPlayer.SeatPos.TOP_RIGHT}
+	var top_left := {"pos": calc_pos(Vector2(old_center.x - 250.0, margin_y + 10.0)), "seat_type": DietPlayer.SeatPos.TOP_LEFT}
 
 	match n:
 		3: return [bottom, right, left]
@@ -148,7 +246,7 @@ func _get_seat_presets(n: int, vp: Vector2, center: Vector2) -> Array:
 		5: return [bottom, right, top_right, top_left, left]
 		6: return [bottom, right, top_right, top, top_left, left]
 	return [bottom, right, top, left]
-	
+
 # ================= VẼ TRẠNG THÁI BÀN CHƠI =================
 func _on_state_synced(pub: Dictionary) -> void:
 	var server_player_count := int(pub.get("player_count", active_players.size()))
@@ -159,7 +257,7 @@ func _on_state_synced(pub: Dictionary) -> void:
 	_render_beaten_stack(pub.get("beaten_stack", []))
 	_render_deck_and_discard(pub)
 	_update_player_badges_and_buttons(pub)
-	
+
 func _render_unbeaten_queue(queue_data: Array) -> void:
 	for child in unbeaten_container.get_children():
 		child.queue_free()
@@ -172,11 +270,11 @@ func _render_unbeaten_queue(queue_data: Array) -> void:
 		unbeaten_container.add_child(c)
 		c.setup(int(d.get("value", 3)), String(d.get("kind", "D")), true)
 		c.interactable = false
-		# Thu nhỏ bài khi đặt trên bàn (0.75x so với 1.0x trên tay)
-		c.base_scale = Vector2(0.75, 0.75)
+		# Thu nhỏ bài khi đặt trên bàn (0.75x so với 1.0x trên tay) theo kích thước màn hình mới
+		c.base_scale = calc_size(Vector2(0.75, 0.75))
 		c.scale = c.base_scale
 
-		var target_pos := Vector2(i * COMPACT_OFFSET_X, 0)
+		var target_pos := calc_pos(Vector2(i * COMPACT_OFFSET_X, 0.0))
 		c.base_pos = target_pos
 		c.base_z_index = i
 		c.z_index = i
@@ -193,7 +291,7 @@ func _render_unbeaten_queue(queue_data: Array) -> void:
 			c.position = target_pos
 
 	_prev_queue_count = queue_data.size()
-	
+
 func _render_beaten_stack(stack_data: Array) -> void:
 	for child in beaten_container.get_children():
 		child.queue_free()
@@ -209,15 +307,15 @@ func _render_beaten_stack(stack_data: Array) -> void:
 			continue
 		var atk: Dictionary = pair.get("attack", {})
 		var def: Dictionary = pair.get("defend", {})
-		var base_x := i * PAIR_GROUP_STEP_X
+		var base_x := calc_pos(Vector2(i * PAIR_GROUP_STEP_X, 0.0)).x
 
 		var c_atk: Card = preload("res://card.tscn").instantiate()
 		beaten_container.add_child(c_atk)
 		c_atk.setup(int(atk.get("value", 3)), String(atk.get("kind", "D")), true)
 		c_atk.interactable = false
-		c_atk.base_scale = Vector2(0.75, 0.75)
+		c_atk.base_scale = calc_size(Vector2(0.75, 0.75))
 		c_atk.scale = c_atk.base_scale
-		c_atk.base_pos = Vector2(base_x, 0)
+		c_atk.base_pos = Vector2(base_x, 0.0)
 		c_atk.position = c_atk.base_pos
 		c_atk.base_z_index = i * 2
 		c_atk.z_index = i * 2
@@ -226,9 +324,9 @@ func _render_beaten_stack(stack_data: Array) -> void:
 		beaten_container.add_child(c_def)
 		c_def.setup(int(def.get("value", 3)), String(def.get("kind", "D")), true)
 		c_def.interactable = false
-		c_def.base_scale = Vector2(0.75, 0.75)
+		c_def.base_scale = calc_size(Vector2(0.75, 0.75))
 		c_def.scale = c_def.base_scale
-		var def_target_pos := Vector2(base_x, 0) + PAIR_DEFEND_OFFSET
+		var def_target_pos := Vector2(base_x, 0.0) + calc_pos(PAIR_DEFEND_OFFSET)
 		c_def.base_pos = def_target_pos
 		c_def.base_z_index = i * 2 + 1
 		c_def.z_index = i * 2 + 1
@@ -241,7 +339,7 @@ func _render_beaten_stack(stack_data: Array) -> void:
 			c_def.position = def_target_pos
 
 	_prev_stack_count = stack_data.size()
-	
+
 func _render_deck_and_discard(pub: Dictionary) -> void:
 	var deck_count := int(pub.get("deck_count", 0))
 	var discard_count := int(pub.get("discard_count", 0))
@@ -290,13 +388,12 @@ func _update_player_badges_and_buttons(pub: Dictionary) -> void:
 	if btn_be:
 		btn_be.visible = am_defender
 		btn_be.disabled = (cur_state != DietGameManager.State.FREE_ACTION) or chose_be
-		
+
 func _on_status_message(msg: String) -> void:
 	if status_label:
 		status_label.text = msg
 	print("[DIET] ", msg)
-	
-# Thêm hàm này vào diet_game.gd:
+
 func update_active_seats_count(count: int) -> void:
 	var target_count := clampi(count, 3, 6)
 	if active_players.size() == target_count:
@@ -309,6 +406,7 @@ func update_active_seats_count(count: int) -> void:
 		else:
 			all_seat_nodes[i].visible = false
 	gm.active_players = active_players
+
 # ================= SỰ KIỆN NÚT BẤM UI =================
 func _on_btn_danh_gui_pressed() -> void:
 	var my_idx := gm.get_local_player_idx()

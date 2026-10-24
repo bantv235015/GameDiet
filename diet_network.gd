@@ -200,12 +200,8 @@ func _parse_mqtt_packet(pkt: PackedByteArray) -> void:
 			})
 	elif pkt_type == 3:
 		var idx := 1
-		var mult := 1
-		var rem_len := 0
 		while idx < pkt.size():
 			var b := pkt[idx]
-			rem_len += (b & 127) * mult
-			mult *= 128
 			idx += 1
 			if (b & 128) == 0:
 				break
