@@ -234,7 +234,7 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 
 		if not is_local or is_newly_spawned:
 			var lift_vec := calc_pos(Vector2(0.0, Card.LIFT_Y)) if (c.is_choose and is_local) else Vector2.ZERO
-			c.position = c.base_pos + lift_vec + get_base_pos()
+			c.position = c.base_pos + lift_vec
 			c.rotation_degrees = c.base_rot_deg
 			c.scale = c.base_scale
 
@@ -289,6 +289,10 @@ func update_info_label(role_tag: String = "", chose_be: bool = false) -> void:
 func sync_dummy_cards(count: int) -> void:
 	if is_local:
 		return
+	# SỬA TẠI ĐÂY: Nếu số lá bài của đối thủ không đổi (ví dụ khi bấm Thôi) thì giữ nguyên, không xóa đi tạo lại
+	if my_cards.size() == count:
+		return
+
 	for c in my_cards:
 		_destroy_card_immediately(c)
 	my_cards.clear()

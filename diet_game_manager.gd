@@ -675,30 +675,46 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 		var me := active_players[my_idx]
 		me.is_local = true
 
-		var chosen_keys := {}
-		for c in me.my_cards:
-			if is_instance_valid(c) and c.is_choose:
-				chosen_keys["%d_%s" % [c.value, c.kind]] = true
-
+		# Kiểm tra xem bài trên tay của mình có thay đổi so với dữ liệu server gửi về hay không
+		var current_keys: Array[String] = []
 		for c in me.my_cards:
 			if is_instance_valid(c):
-				c.hide()
-				if c.get_parent() == me:
-					me.remove_child(c)
-				c.queue_free()
-		me.my_cards.clear()
+				current_keys.append("%d_%s" % [c.value, c.kind])
+		current_keys.sort()
 
+		var incoming_keys: Array[String] = []
 		for d in hand_data:
 			if d != null and typeof(d) == TYPE_DICTIONARY:
-				var v := int(d.get("value", 3))
-				var k := String(d.get("kind", "D"))
-				var c: Card = preload("res://card.tscn").instantiate()
-				me.add_child(c)
-				c.setup(v, k, true)
-				c.interactable = true
-				if chosen_keys.has("%d_%s" % [v, k]):
-					c.is_choose = true
-				me.my_cards.append(c)
+				incoming_keys.append("%d_%s" % [int(d.get("value", 3)), String(d.get("kind", "D"))])
+		incoming_keys.sort()
+
+		# CHỈ xóa và tạo lại node Card khi bài trên tay thực sự thay đổi (đánh bài hoặc bốc bài)
+		if current_keys != incoming_keys:
+			var chosen_keys := {}
+			for c in me.my_cards:
+				if is_instance_valid(c) and c.is_choose:
+					chosen_keys["%d_%s" % [c.value, c.kind]] = true
+
+			for c in me.my_cards:
+				if is_instance_valid(c):
+					c.hide()
+					if c.get_parent() == me:
+						me.remove_child(c)
+					c.queue_free()
+			me.my_cards.clear()
+
+			for d in hand_data:
+				if d != null and typeof(d) == TYPE_DICTIONARY:
+					var v := int(d.get("value", 3))
+					var k := String(d.get("kind", "D"))
+					var c: Card = preload("res://card.tscn").instantiate()
+					me.add_child(c)
+					c.setup(v, k, true)
+					c.interactable = true
+					if chosen_keys.has("%d_%s" % [v, k]):
+						c.is_choose = true
+					me.my_cards.append(c)
+
 		me.show_bai(trump_kind, true)
 
 	state_synced.emit(pub)
