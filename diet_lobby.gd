@@ -10,7 +10,6 @@ var slot_cards: Array[Dictionary] = [] # Lưu tham chiếu UI của 6 vị trí
 func _ready() -> void:
 	_build_lobby_ui()
 	DietNetwork.lobby_updated.connect(_refresh_lobby_ui)
-	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	_refresh_lobby_ui()
 
 func _build_lobby_ui() -> void:
@@ -111,7 +110,7 @@ func _refresh_lobby_ui() -> void:
 		lobby_id_label.text = "🔑 Lobby ID: %s" % DietNetwork.lobby_id
 
 	var slots = DietNetwork.lobby_slots
-	var my_id := multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 1
+	var my_id := DietNetwork.my_peer_id
 	var my_ready := false
 
 	for i in range(6):

@@ -15,11 +15,11 @@ var is_authority: bool = true
 
 var active_players: Array[DietPlayer] = []
 
-var deck: Array[Dictionary] = []              # Mảng bài bốc
-var hit_queue: Array[Dictionary] = []         # Queue chứa những lá chưa chặn
-var beaten_stack: Array[Dictionary] = []      # Stack chứa cặp {"attack": Dict, "defend": Dict} đã chặn
-var round_value_map: Dictionary = {}          # Map chứa các value đã xuất hiện trong lượt
-var discard_pile_data: Array[Dictionary] = [] # Mảng bài bỏ
+var deck: Array = []              # Mảng bài bốc
+var hit_queue: Array = []         # Queue chứa những lá chưa chặn
+var beaten_stack: Array = []      # Stack chứa cặp {"attack": Dict, "defend": Dict} đã chặn
+var round_value_map: Dictionary = {}
+var discard_pile_data: Array = [] # Mảng bài bỏ
 
 var trump_card: Dictionary = {}
 var trump_kind: String = ""
@@ -45,6 +45,8 @@ func _process(delta: float) -> void:
 func setup(players_arr: Array[DietPlayer], authority: bool) -> void:
 	active_players = players_arr
 	is_authority = authority
+	if not DietNetwork.game_packet_received.is_connected(_on_network_game_packet):
+		DietNetwork.game_packet_received.connect(_on_network_game_packet)
 
 # ================= KHỞI TẠO VÁN ĐẤU =================
 func start_game() -> void:
@@ -409,7 +411,7 @@ func _resolve_round_end(defender_took_cards: bool) -> void:
 	var defender := active_players[defender_idx]
 
 	if defender_took_cards:
-		var collected: Array[Dictionary] = []
+		var collected: Array = []
 		for pair in beaten_stack:
 			collected.append(pair.attack)
 			collected.append(pair.defend)
@@ -540,31 +542,55 @@ func _process_bots() -> void:
 			action_thoi(i)
 			return
 
-# ================= ĐỒNG BỘ MẠNG (RPC) =================
+# ================= ĐỒNG BỘ MẠNG QUA DIETNETWORK =================
+func _on_network_game_packet(sender_id: int, msg: Dictionary) -> void:
+	var action := String(msg.get("game_action", ""))
+	match action:
+		"status":
+			if not is_authority:
+				status_message.emit(String(msg.get("text", "")))
+		"sync_client":
+			if not is_authority:
+				_rpc_sync_client(int(msg.get("my_idx", 0)), msg.get("hand_data", []), msg.get("pub", {}))
+		"client_ready":
+			if is_authority and state != State.IDLE:
+				_broadcast_state()
+		"req_attack_multi":
+			if is_authority:
+				var idx := _peer_to_idx(sender_id)
+				if idx >= 0:
+					action_attack_or_throw_in(idx, msg.get("card_indices", []))
+		"req_defend_multi":
+			if is_authority:
+				var idx := _peer_to_idx(sender_id)
+				if idx >= 0:
+					action_defend_multi(idx, msg.get("card_indices", []))
+		"req_thoi":
+			if is_authority:
+				var idx := _peer_to_idx(sender_id)
+				if idx >= 0:
+					action_thoi(idx)
+		"req_be":
+			if is_authority:
+				var idx := _peer_to_idx(sender_id)
+				if idx >= 0:
+					action_be(idx)
+
 func _notify_status(msg: String) -> void:
 	status_message.emit(msg)
-	if DietNetwork.is_online and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
-		_rpc_status.rpc(msg)
+	if DietNetwork.is_online and is_authority:
+		DietNetwork.send_to_all({"net_cmd": "game_msg", "game_action": "status", "text": msg})
 
 func _notify_to_player(player_idx: int, msg: String) -> void:
 	var pid := active_players[player_idx].peer_id
 	if pid == 1 or not DietNetwork.is_online:
 		status_message.emit(msg)
 	elif pid > 1:
-		_rpc_status.rpc_id(pid, msg)
-
-@rpc("authority", "call_remote", "reliable")
-func _rpc_status(msg: String) -> void:
-	status_message.emit(msg)
+		DietNetwork.send_to_peer(pid, {"net_cmd": "game_msg", "game_action": "status", "text": msg})
 
 func notify_client_ready() -> void:
 	if not is_authority and DietNetwork.is_online:
-		_rpc_client_ready.rpc_id(1)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_client_ready() -> void:
-	if is_authority and state != State.IDLE:
-		_broadcast_state()
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "client_ready"})
 
 func _broadcast_state() -> void:
 	var pub := {
@@ -582,27 +608,31 @@ func _broadcast_state() -> void:
 		"round_value_map": round_value_map.duplicate(true),
 		"hand_counts": active_players.map(func(p): return p.my_cards.size()),
 		"player_names": active_players.map(func(p): return p.player_name),
+		"avatar_paths": active_players.map(func(p): return p.avatar_path),
 		"peer_ids": active_players.map(func(p): return p.peer_id),
 		"thoi_flags": active_players.map(func(p): return p.has_said_thoi),
 		"finished_flags": active_players.map(func(p): return p.is_finished),
 		"finish_ranks": active_players.map(func(p): return p.finish_rank),
-		"avatar_paths": active_players.map(func(p): return p.avatar_path),
 	}
 	state_synced.emit(pub)
 
-	if DietNetwork.is_online and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+	if DietNetwork.is_online and is_authority:
 		for i in range(active_players.size()):
 			var pid := active_players[i].peer_id
 			if pid <= 1:
 				continue
 			var hand_data: Array = active_players[i].my_cards.map(func(c): return c.to_dict())
-			_rpc_sync_client.rpc_id(pid, i, hand_data, pub)
+			DietNetwork.send_to_peer(pid, {
+				"net_cmd": "game_msg",
+				"game_action": "sync_client",
+				"my_idx": i,
+				"hand_data": hand_data,
+				"pub": pub
+			})
 
-@rpc("authority", "call_remote", "reliable")
 func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 	var server_p_count := int(pub.get("player_count", active_players.size()))
 	var parent_game := get_parent()
-	var avatars: Array = pub.get("avatar_paths", [])
 	if parent_game and parent_game.has_method("update_active_seats_count"):
 		parent_game.update_active_seats_count(server_p_count)
 
@@ -612,11 +642,14 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 	defender_chose_be = bool(pub.get("defender_chose_be", false))
 	trump_card = pub.get("trump_card", {})
 	trump_kind = String(pub.get("trump_kind", ""))
-	hit_queue = pub.get("hit_queue", [])
-	beaten_stack = pub.get("beaten_stack", [])
+	hit_queue.clear()
+	hit_queue.append_array(pub.get("hit_queue", []))
+	beaten_stack.clear()
+	beaten_stack.append_array(pub.get("beaten_stack", []))
 	round_value_map = pub.get("round_value_map", {})
 
 	var names: Array = pub.get("player_names", [])
+	var avatars: Array = pub.get("avatar_paths", [])
 	var pids: Array = pub.get("peer_ids", [])
 	var counts: Array = pub.get("hand_counts", [])
 	var thois: Array = pub.get("thoi_flags", [])
@@ -628,13 +661,13 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 			break
 		var p := active_players[i]
 		p.player_name = String(names[i])
+		if i < avatars.size():
+			p.set_avatar(String(avatars[i]))
 		p.peer_id = int(pids[i])
 		p.has_said_thoi = bool(thois[i])
 		p.is_finished = bool(fin_flags[i])
 		p.finish_rank = int(fin_ranks[i])
 		p.is_local = (i == my_idx)
-		if i < avatars.size():
-			p.set_avatar(String(avatars[i]))
 		if i != my_idx:
 			p.sync_dummy_cards(int(counts[i]))
 
@@ -642,15 +675,16 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 		var me := active_players[my_idx]
 		me.is_local = true
 
-		# Ghi nhớ các lá bài người chơi đang chọn trên tay trước khi đồng bộ
 		var chosen_keys := {}
 		for c in me.my_cards:
 			if is_instance_valid(c) and c.is_choose:
-				var key := "%d_%s" % [c.value, c.kind]
-				chosen_keys[key] = true
+				chosen_keys["%d_%s" % [c.value, c.kind]] = true
 
 		for c in me.my_cards:
 			if is_instance_valid(c):
+				c.hide()
+				if c.get_parent() == me:
+					me.remove_child(c)
 				c.queue_free()
 		me.my_cards.clear()
 
@@ -662,17 +696,14 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 				me.add_child(c)
 				c.setup(v, k, true)
 				c.interactable = true
-				# Khôi phục trạng thái đang chọn nếu lá bài này trước đó đã được click
-				var key := "%d_%s" % [v, k]
-				if chosen_keys.has(key):
+				if chosen_keys.has("%d_%s" % [v, k]):
 					c.is_choose = true
 				me.my_cards.append(c)
-
 		me.show_bai(trump_kind, true)
 
 	state_synced.emit(pub)
 
-# ===== CÁC HÀM CLIENT GỬI YÊU CẦU LÊN SERVER =====
+# ===== CÁC HÀM CLIENT GỬI YÊU CẦU LÊN HOST =====
 func client_attack_or_throw_in(cards: Array) -> void:
 	var my_idx := get_local_player_idx()
 	if my_idx < 0 or cards.is_empty():
@@ -687,7 +718,7 @@ func client_attack_or_throw_in(cards: Array) -> void:
 	if is_authority:
 		action_attack_or_throw_in(my_idx, indices)
 	else:
-		_rpc_req_attack_multi.rpc_id(1, indices)
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_attack_multi", "card_indices": indices})
 
 func client_defend_multi(cards: Array) -> void:
 	var my_idx := get_local_player_idx()
@@ -703,7 +734,7 @@ func client_defend_multi(cards: Array) -> void:
 	if is_authority:
 		action_defend_multi(my_idx, indices)
 	else:
-		_rpc_req_defend_multi.rpc_id(1, indices)
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_defend_multi", "card_indices": indices})
 
 func client_thoi() -> void:
 	var my_idx := get_local_player_idx()
@@ -712,7 +743,7 @@ func client_thoi() -> void:
 	if is_authority:
 		action_thoi(my_idx)
 	else:
-		_rpc_req_thoi.rpc_id(1)
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_thoi"})
 
 func client_be() -> void:
 	var my_idx := get_local_player_idx()
@@ -721,31 +752,7 @@ func client_be() -> void:
 	if is_authority:
 		action_be(my_idx)
 	else:
-		_rpc_req_be.rpc_id(1)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_req_attack_multi(card_indices: Array) -> void:
-	var idx := _peer_to_idx(multiplayer.get_remote_sender_id())
-	if idx >= 0:
-		action_attack_or_throw_in(idx, card_indices)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_req_defend_multi(card_indices: Array) -> void:
-	var idx := _peer_to_idx(multiplayer.get_remote_sender_id())
-	if idx >= 0:
-		action_defend_multi(idx, card_indices)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_req_thoi() -> void:
-	var idx := _peer_to_idx(multiplayer.get_remote_sender_id())
-	if idx >= 0:
-		action_thoi(idx)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _rpc_req_be() -> void:
-	var idx := _peer_to_idx(multiplayer.get_remote_sender_id())
-	if idx >= 0:
-		action_be(idx)
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_be"})
 
 func _peer_to_idx(pid: int) -> int:
 	for i in range(active_players.size()):
@@ -754,7 +761,6 @@ func _peer_to_idx(pid: int) -> int:
 	return -1
 
 func get_local_player_idx() -> int:
-	if not DietNetwork.is_online or not multiplayer.has_multiplayer_peer():
+	if not DietNetwork.is_online:
 		return 0
-	var my_id := multiplayer.get_unique_id()
-	return _peer_to_idx(my_id)
+	return _peer_to_idx(DietNetwork.my_peer_id)

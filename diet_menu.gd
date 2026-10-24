@@ -12,12 +12,29 @@ var avatar_popup: PanelContainer
 
 func _ready() -> void:
 	if ip_input:
-		ip_input.placeholder_text = "Nhập Lobby ID (Để trống = Local)"
+		ip_input.placeholder_text = "Chạm để nhập Lobby ID (6 ký tự)"
 		ip_input.text = ""
+		if not ip_input.gui_input.is_connected(_on_ip_input_gui_input):
+			ip_input.gui_input.connect(_on_ip_input_gui_input)
 	_build_top_left_profile_ui()
 	_build_avatar_selector_popup()
 	_refresh_profile_display()
 
+func _is_web_or_mobile_browser() -> bool:
+	return OS.has_feature("web")
+
+func _on_ip_input_gui_input(event: InputEvent) -> void:
+	var is_tap = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) \
+		or (event is InputEventScreenTouch and event.pressed)
+	if is_tap and _is_web_or_mobile_browser():
+		get_viewport().set_input_as_handled()
+		var js_code := "window.prompt('Nhập mã Lobby ID (6 ký tự):', '%s');" % ip_input.text
+		var res = JavaScriptBridge.eval(js_code)
+		if res != null and typeof(res) == TYPE_STRING:
+			ip_input.text = String(res).strip_edges().to_upper()
+	elif is_tap:
+		DisplayServer.virtual_keyboard_show(ip_input.text)
+		
 # ===== DỰNG GIAO DIỆN QUẢN LÝ NGƯỜI DÙNG Ở GÓC TRÊN BÊN TRÁI =====
 func _build_top_left_profile_ui() -> void:
 	var panel := PanelContainer.new()
@@ -128,11 +145,19 @@ func _on_avatar_clicked() -> void:
 	avatar_popup.visible = not avatar_popup.visible
 
 func _on_name_clicked() -> void:
+	if _is_web_or_mobile_browser():
+		var js_code := "window.prompt('Nhập tên hiển thị của bạn:', '%s');" % UserProfile.player_name
+		var res = JavaScriptBridge.eval(js_code)
+		if res != null and typeof(res) == TYPE_STRING and not String(res).strip_edges().is_empty():
+			_on_name_submitted(String(res))
+		return
+
 	name_btn.visible = false
 	name_edit.visible = true
 	name_edit.text = UserProfile.player_name
 	name_edit.grab_focus()
 	name_edit.select_all()
+	DisplayServer.virtual_keyboard_show(name_edit.text)
 
 func _on_name_submitted(new_text: String) -> void:
 	UserProfile.save_profile(new_text, UserProfile.avatar_path)

@@ -39,8 +39,8 @@ func _ready() -> void:
 	var my_id := 1
 
 	if DietNetwork.is_online and multiplayer.has_multiplayer_peer():
-		is_host = multiplayer.is_server()
-		my_id = multiplayer.get_unique_id()
+		is_host = DietNetwork.is_host if DietNetwork.is_online else true
+		my_id = DietNetwork.my_peer_id if DietNetwork.is_online else 1
 
 	var player_count := 4
 	if DietNetwork.is_online:
