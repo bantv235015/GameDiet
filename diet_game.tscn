@@ -4,6 +4,31 @@
 [ext_resource type="Script" uid="uid://cpusf3ond0m31" path="res://diet_game.gd" id="1_fe5ph"]
 [ext_resource type="Script" uid="uid://maa58tvk4agt" path="res://diet_game_manager.gd" id="2_fe5ph"]
 [ext_resource type="Texture2D" uid="uid://dpeadbihgl1ns" path="res://sprite/menuBG.png" id="3_46783"]
+[ext_resource type="Texture2D" uid="uid://bpsg3oe1p6vbf" path="res://sprite/btn.png" id="4_rhdkn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_46783"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lfdh7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2q3gv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rhdkn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f4wt1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hbd6n"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0objn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dq7ea"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5x1wa"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jg50u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dh1hb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s8w7p"]
 
 [node name="DietGame" type="Node2D" unique_id=1661435808]
 script = ExtResource("1_fe5ph")
@@ -22,10 +47,10 @@ texture = ExtResource("3_46783")
 position = Vector2(759, 337)
 
 [node name="DeckInfoLabel" type="Label" parent="DeckZone" unique_id=616343034]
-offset_left = 31.0
-offset_top = 10.0
-offset_right = 168.0
-offset_bottom = 78.0
+offset_left = 8.0
+offset_top = 59.0
+offset_right = 145.0
+offset_bottom = 127.0
 theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
 theme_override_font_sizes/font_size = 40
 
@@ -44,7 +69,7 @@ theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
 theme_override_font_sizes/font_size = 40
 
 [node name="BeatenZone" type="Node2D" parent="." unique_id=1243806195]
-position = Vector2(1343, 626)
+position = Vector2(1312, 599)
 
 [node name="CardsContainer" type="Node2D" parent="BeatenZone" unique_id=1761449024]
 position = Vector2(49, 41)
@@ -61,10 +86,10 @@ theme_override_font_sizes/font_size = 40
 position = Vector2(-4, -4)
 
 [node name="DiscardLabel" type="Label" parent="DiscardPile" unique_id=1098819185]
-offset_left = -231.0
-offset_top = 92.0
-offset_right = -97.0
-offset_bottom = 156.0
+offset_left = 2067.0
+offset_top = 71.0
+offset_right = 2201.0
+offset_bottom = 135.0
 theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
 theme_override_font_sizes/font_size = 40
 
@@ -99,41 +124,97 @@ offset_bottom = 299.0
 theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
 theme_override_font_sizes/font_size = 40
 
-[node name="BtnDanhGui" type="Button" parent="UI" unique_id=2003363597]
-offset_left = 1316.0
-offset_top = 971.0
-offset_right = 1408.0
-offset_bottom = 1031.0
+[node name="DanhGui" type="Control" parent="UI" unique_id=2052111599]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="btn1" type="Sprite2D" parent="UI/DanhGui" unique_id=750267134]
+position = Vector2(1400, 875)
+texture = ExtResource("4_rhdkn")
+
+[node name="BtnDanhGui" type="Button" parent="UI/DanhGui" unique_id=2003363597]
+layout_mode = 0
+offset_left = 1300.0
+offset_top = 800.0
+offset_right = 1500.0
+offset_bottom = 950.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxEmpty_46783")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_lfdh7")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_2q3gv")
 text = "Đánh
 "
 
-[node name="BtnChan" type="Button" parent="UI" unique_id=662319486]
-offset_left = 1317.0
-offset_top = 972.0
-offset_right = 1409.0
-offset_bottom = 1034.0
+[node name="Chan" type="Control" parent="UI" unique_id=209786756]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BtnChan" type="Button" parent="UI/Chan" unique_id=662319486]
+layout_mode = 0
+offset_left = 1300.0
+offset_top = 800.0
+offset_right = 1500.0
+offset_bottom = 950.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rhdkn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_f4wt1")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hbd6n")
 text = "Chặn
 "
 
-[node name="BtnThoi" type="Button" parent="UI" unique_id=2089248655]
-offset_left = 497.0
-offset_top = 973.0
-offset_right = 586.0
-offset_bottom = 1035.0
+[node name="Thoi" type="Control" parent="UI" unique_id=1394530077]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="btn2" type="Sprite2D" parent="UI/Thoi" unique_id=520920942]
+position = Vector2(620, 875)
+texture = ExtResource("4_rhdkn")
+
+[node name="BtnThoi" type="Button" parent="UI/Thoi" unique_id=2089248655]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 800.0
+offset_right = 720.0
+offset_bottom = 950.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0objn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_dq7ea")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_5x1wa")
 text = "Thôi
 "
 
-[node name="BtnBe" type="Button" parent="UI" unique_id=339374041]
-offset_left = 494.0
-offset_top = 972.0
-offset_right = 584.0
-offset_bottom = 1034.0
+[node name="Be" type="Control" parent="UI" unique_id=1925002485]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BtnBe" type="Button" parent="UI/Be" unique_id=339374041]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 800.0
+offset_right = 720.0
+offset_bottom = 950.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxEmpty_jg50u")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_dh1hb")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_s8w7p")
 text = "Bê"
 
 [node name="DietGameManager" type="Node" parent="." unique_id=989256507]
 script = ExtResource("2_fe5ph")
 
-[connection signal="pressed" from="UI/BtnDanhGui" to="." method="_on_btn_danh_gui_pressed"]
-[connection signal="pressed" from="UI/BtnChan" to="." method="_on_btn_chan_pressed"]
-[connection signal="pressed" from="UI/BtnThoi" to="." method="_on_btn_thoi_pressed"]
-[connection signal="pressed" from="UI/BtnBe" to="." method="_on_btn_be_pressed"]
+[connection signal="pressed" from="UI/DanhGui/BtnDanhGui" to="." method="_on_btn_danh_gui_pressed"]
+[connection signal="pressed" from="UI/Chan/BtnChan" to="." method="_on_btn_chan_pressed"]
+[connection signal="pressed" from="UI/Thoi/BtnThoi" to="." method="_on_btn_thoi_pressed"]
+[connection signal="pressed" from="UI/Be/BtnBe" to="." method="_on_btn_be_pressed"]

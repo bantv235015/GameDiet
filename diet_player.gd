@@ -23,11 +23,14 @@ const CARD_SPACING_OTHER := 18.0
 
 @onready var avatar_sprite: Sprite2D = $Sprite2D if has_node("Sprite2D") else null
 @onready var name_label: Label = $NameLabel if has_node("NameLabel") else null
+@onready var tra_chanh: Sprite2D = $TraChanh
 
 var _orig_saved: bool = false
 var _avatar_orig_pos: Vector2 = Vector2.ZERO
 var _label_orig_pos: Vector2 = Vector2.ZERO
 var _label_orig_scale: Vector2 = Vector2.ONE
+var _tra_chanh_orig_scale: Vector2 = Vector2.ONE
+var _name_label_size_font: int = 14
 
 # ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
 func get_new_size() -> Vector2:
@@ -41,11 +44,38 @@ func calc_size(sz: Vector2) -> Vector2:
 	var new_size := get_new_size()
 	return new_size * sz / OLD_SIZE
 
+func calc_num(sz: int) -> int:
+	var new_size := get_new_size()
+	return new_size.x * sz / OLD_SIZE.x
+
 func _ready() -> void:
 	_save_orig_nodes()
 	resize_player_nodes()
 	if not get_tree().root.size_changed.is_connected(resize_player_nodes):
 		get_tree().root.size_changed.connect(resize_player_nodes)
+
+func _tra_chanh_pos(seat_pos: SeatPos) -> Vector2:
+	var x = 125
+	var y = 15
+	if (seat_pos == SeatPos.BOTTOM): 
+		return Vector2(x, y)
+	elif (seat_pos == SeatPos.RIGHT):
+		tra_chanh.rotation_degrees = -90
+		avatar_sprite.rotation_degrees = -90
+		name_label.rotation_degrees = -90
+		print(seat_pos)
+		return Vector2(y, -x) 
+	elif (seat_pos == SeatPos.TOP_RIGHT || seat_pos == SeatPos.TOP_LEFT || seat_pos == SeatPos.TOP): 
+		tra_chanh.rotation_degrees = 180
+		avatar_sprite.rotation_degrees = 180
+		name_label.rotation_degrees = 0
+		return Vector2(-x, -y) 
+	elif (seat_pos == SeatPos.LEFT): 
+		tra_chanh.rotation_degrees = 90
+		avatar_sprite.rotation_degrees = 90
+		name_label.rotation_degrees = 90
+		return Vector2(-y, x)
+	return Vector2(x, y)
 
 func _save_orig_nodes() -> void:
 	if _orig_saved:
@@ -54,9 +84,9 @@ func _save_orig_nodes() -> void:
 	if avatar_sprite:
 		_avatar_orig_pos = avatar_sprite.position
 	if name_label:
-		_label_orig_pos = name_label.position
-		_label_orig_scale = name_label.scale
-
+		_name_label_size_font = name_label.get_theme_font_size("font_size")
+	if tra_chanh:
+		_tra_chanh_orig_scale = tra_chanh.scale
 func resize_player_nodes() -> void:
 	_save_orig_nodes()
 	if avatar_sprite:
@@ -65,9 +95,10 @@ func resize_player_nodes() -> void:
 			var sz := avatar_sprite.texture.get_size()
 			if sz.x > 0 and sz.y > 0:
 				avatar_sprite.scale = calc_size(Vector2(200.0, 200.0)) / sz
+	if tra_chanh:
+		tra_chanh.scale = calc_size(_tra_chanh_orig_scale)
 	if name_label:
-		name_label.position = calc_pos(_label_orig_pos)
-		name_label.scale = calc_size(_label_orig_scale)
+		name_label.add_theme_font_size_override("font_size", calc_num(_name_label_size_font))
 
 func set_avatar(path: String) -> void:
 	avatar_path = path
@@ -132,12 +163,18 @@ func get_base_pos() -> Vector2:
 	#enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
 	var size = 100
 	var raw_pos := Vector2.ZERO
-	if (seat_pos == SeatPos.BOTTOM): raw_pos = Vector2(0, (-2) * size)
-	elif (seat_pos == SeatPos.RIGHT): raw_pos = Vector2((-1) * size, 0)
-	elif (seat_pos == SeatPos.TOP_RIGHT): raw_pos = Vector2(size * -0.75, size * 0.75)
-	elif (seat_pos == SeatPos.TOP): raw_pos = Vector2(0, size)
-	elif (seat_pos == SeatPos.TOP_LEFT): raw_pos = Vector2(size * 0.75, size * 0.75)
-	elif (seat_pos == SeatPos.LEFT): raw_pos = Vector2(2 * size, 0)
+	if (seat_pos == SeatPos.BOTTOM): 
+		raw_pos = Vector2(0, (-2.5) * size)
+	elif (seat_pos == SeatPos.RIGHT): 
+		raw_pos = Vector2((-1) * size, 0)
+	elif (seat_pos == SeatPos.TOP_RIGHT): 
+		raw_pos = Vector2(size * -0.75, size * 0.75)
+	elif (seat_pos == SeatPos.TOP): 
+		raw_pos = Vector2(0, size)
+	elif (seat_pos == SeatPos.TOP_LEFT): 
+		raw_pos = Vector2(size * 0.75, size * 0.75)
+	elif (seat_pos == SeatPos.LEFT): 
+		raw_pos = Vector2(2.5 * size, 0)
 	return calc_pos(raw_pos)
 
 func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_sort: bool = false) -> void:
@@ -148,7 +185,10 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 	var n := my_cards.size()
 	if n == 0:
 		return
-
+	tra_chanh.position = calc_pos(_tra_chanh_pos(seat_pos))
+	if (seat_pos == SeatPos.TOP_RIGHT || seat_pos == SeatPos.TOP || seat_pos == SeatPos.TOP_LEFT):
+		name_label.position = tra_chanh.position * (-1)
+	else: name_label.position = tra_chanh.position * (-2.5)
 	var is_vertical := (seat_pos == SeatPos.LEFT or seat_pos == SeatPos.RIGHT)
 	var raw_spacing := CARD_SPACING_BOTTOM if seat_pos == SeatPos.BOTTOM else CARD_SPACING_OTHER
 	var spacing := calc_size(Vector2(0.0, raw_spacing)).y if is_vertical else calc_size(Vector2(raw_spacing, 0.0)).x

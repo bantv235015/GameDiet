@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://2tb35i17v65s" path="res://diet_player.gd" id="1_gblwv"]
 [ext_resource type="Texture2D" uid="uid://duuwk6lf4j7k" path="res://icon.svg" id="2_jgegv"]
+[ext_resource type="Texture2D" uid="uid://cbtsr5404wdwq" path="res://cards/tra_chanh.png" id="3_sphcm"]
 
 [node name="DietPlayer" type="Node2D" unique_id=795611862]
 visibility_layer = 4
@@ -11,6 +12,14 @@ script = ExtResource("1_gblwv")
 texture = ExtResource("2_jgegv")
 
 [node name="NameLabel" type="Label" parent="." unique_id=1915948126]
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = -282.0
+offset_top = -30.0
+offset_right = -85.0
+offset_bottom = 21.0
+theme_override_font_sizes/font_size = 50
 text = "AAAAAAAAA"
+
+[node name="TraChanh" type="Sprite2D" parent="." unique_id=80795831]
+position = Vector2(125, 15)
+scale = Vector2(1.29, 1.84)
+texture = ExtResource("3_sphcm")

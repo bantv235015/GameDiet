@@ -27,10 +27,12 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 @onready var discard_label: Label = $DiscardPile/DiscardLabel
 
 @onready var status_label: Label = $UI/StatusLabel
-@onready var btn_danh_gui: Button = $UI/BtnDanhGui
-@onready var btn_chan: Button = $UI/BtnChan
-@onready var btn_thoi: Button = $UI/BtnThoi
-@onready var btn_be: Button = $UI/BtnBe
+@onready var btn_danh_gui: Button = $UI/DanhGui/BtnDanhGui
+@onready var btn_chan: Button = $UI/Chan/BtnChan
+@onready var btn_thoi: Button = $UI/Thoi/BtnThoi
+@onready var btn_be: Button = $UI/Be/BtnBe
+@onready var btn_sprite_1: Sprite2D = $UI/DanhGui/btn1
+@onready var btn_sprite_2: Sprite2D = $UI/Thoi/btn2
 
 var active_players: Array[DietPlayer] = []
 var _prev_queue_count: int = 0
@@ -128,8 +130,9 @@ func _resize_all_scene_nodes() -> void:
 	_resize_single_node(btn_danh_gui)
 	_resize_single_node(btn_chan)
 	_resize_single_node(btn_thoi)
-	_resize_single_node(btn_be)
-
+	_resize_single_node(btn_be) 
+	_resize_single_node(btn_sprite_1, true)
+	_resize_single_node(btn_sprite_2, true)
 func _ready() -> void:
 	_resize_all_scene_nodes()
 	if not get_tree().root.size_changed.is_connected(_on_viewport_size_changed):
