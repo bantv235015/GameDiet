@@ -1,8 +1,8 @@
 # diet_menu.gd
 extends Control
 
-@onready var ip_input: LineEdit = $VBoxContainer/IPInput
-@onready var status: Label = $VBoxContainer/Status
+@onready var ip_input: LineEdit = $MarginContainer/VBoxContainer/HBoxContainer/IPInput
+@onready var status: Label = $MarginContainer/VBoxContainer/Status
 
 # UI Quản lý người dùng ở góc trên bên trái (Tự động khởi tạo)
 var avatar_btn: TextureButton
@@ -12,7 +12,6 @@ var avatar_popup: PanelContainer
 
 func _ready() -> void:
 	if ip_input:
-		ip_input.placeholder_text = "Chạm để nhập Lobby ID (6 ký tự)"
 		ip_input.text = ""
 		if not ip_input.gui_input.is_connected(_on_ip_input_gui_input):
 			ip_input.gui_input.connect(_on_ip_input_gui_input)
@@ -38,7 +37,7 @@ func _on_ip_input_gui_input(event: InputEvent) -> void:
 # ===== DỰNG GIAO DIỆN QUẢN LÝ NGƯỜI DÙNG Ở GÓC TRÊN BÊN TRÁI =====
 func _build_top_left_profile_ui() -> void:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(20, 20)
+	panel.position = Vector2(40, 40)
 	add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -54,7 +53,7 @@ func _build_top_left_profile_ui() -> void:
 
 	# Nút Avatar (Bấm vào để mở bảng chọn Avatar)
 	avatar_btn = TextureButton.new()
-	avatar_btn.custom_minimum_size = Vector2(56, 56)
+	avatar_btn.custom_minimum_size = Vector2(200, 200)
 	avatar_btn.ignore_texture_size = true
 	avatar_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	avatar_btn.tooltip_text = "Bấm để đổi Avatar"
@@ -66,21 +65,23 @@ func _build_top_left_profile_ui() -> void:
 	hbox.add_child(vbox_info)
 
 	var hint_lbl := Label.new()
-	hint_lbl.text = "Hồ sơ người chơi (Bấm tên để sửa):"
-	hint_lbl.add_theme_font_size_override("font_size", 11)
+	hint_lbl.text = "Hồ sơ:"
+	hint_lbl.add_theme_font_size_override("font_size", 30)
 	hint_lbl.modulate = Color(0.8, 0.85, 0.8)
 	vbox_info.add_child(hint_lbl)
 
 	# Nút hiển thị Tên (Bấm vào để hiện ô sửa tên)
 	name_btn = Button.new()
 	name_btn.flat = true
+	name_btn.add_theme_font_size_override("font_size", 30)
 	name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_btn.pressed.connect(_on_name_clicked)
 	vbox_info.add_child(name_btn)
 
 	# Ô nhập tên (Ẩn mặc định, hiện ra khi bấm vào tên, nhấn Enter hoặc click ra ngoài tự lưu)
 	name_edit = LineEdit.new()
-	name_edit.custom_minimum_size = Vector2(170, 30)
+	name_edit.custom_minimum_size = Vector2(150, 60)
+	name_edit.add_theme_font_size_override("font_size", 30)
 	name_edit.visible = false
 	name_edit.text_submitted.connect(_on_name_submitted)
 	name_edit.focus_exited.connect(_on_name_focus_exited)

@@ -106,15 +106,15 @@ func _position_zones_and_seats() -> void:
 	var vp := get_viewport_rect().size
 	var center := vp / 2.0
 
-	# 1. Đặt vị trí Vùng Bài Đã Diệt: ở phía BÊN PHẢI, BÊN TRÊN bài của tôi
-	beaten_zone.position = Vector2(center.x + 115.0, vp.y - 255.0)
-
-	# 2. Đặt vị trí Vùng Bài Chưa Diệt: ở góc BÊN TRÁI, BÊN TRÊN của vùng Bài Đã Diệt
-	unbeaten_zone.position = Vector2(center.x - 165.0, vp.y - 345.0)
-
-	# 3. Đặt vị trí Bài Bốc và Discard Pile cân đối bên trong bàn
-	deck_zone.position = Vector2(235.0, center.y - 80.0)
-	discard_pile.position = Vector2(vp.x - 235.0, center.y - 80.0)
+	## 1. Đặt vị trí Vùng Bài Đã Diệt: ở phía BÊN PHẢI, BÊN TRÊN bài của tôi
+	#beaten_zone.position = Vector2(center.x + 115.0, vp.y - 255.0)
+#
+	## 2. Đặt vị trí Vùng Bài Chưa Diệt: ở góc BÊN TRÁI, BÊN TRÊN của vùng Bài Đã Diệt
+	#unbeaten_zone.position = Vector2(center.x - 165.0, vp.y - 345.0)
+#
+	## 3. Đặt vị trí Bài Bốc và Discard Pile cân đối bên trong bàn
+	#deck_zone.position = Vector2(235.0, center.y - 80.0)
+	#discard_pile.position = Vector2(vp.x - 235.0, center.y - 80.0)
 
 	# 4. Sắp xếp ghế đối xứng quanh tâm bàn
 	var my_idx := gm.get_local_player_idx()
@@ -132,8 +132,8 @@ func _position_zones_and_seats() -> void:
 		p.show_bai(gm.trump_kind)
 		
 func _get_seat_presets(n: int, vp: Vector2, center: Vector2) -> Array:
-	var margin_x := 175.0 # Cách lề trái & lề phải đúng 175px (đối xứng qua center.x)
-	var margin_y := 135.0 # Cách lề trên & lề dưới đúng 135px (đối xứng qua center.y)
+	var margin_x := 100.0 # Cách lề trái & lề phải đúng 175px (đối xứng qua center.x)
+	var margin_y := 100.0 # Cách lề trên & lề dưới đúng 135px (đối xứng qua center.y)
 
 	var bottom := {"pos": Vector2(center.x, vp.y - margin_y), "seat_type": DietPlayer.SeatPos.BOTTOM}
 	var right := {"pos": Vector2(vp.x - margin_x, center.y), "seat_type": DietPlayer.SeatPos.RIGHT}

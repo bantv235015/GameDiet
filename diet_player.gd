@@ -33,7 +33,7 @@ func set_avatar(path: String) -> void:
 			# Chuẩn hóa kích thước hiển thị của Avatar (64x64)
 			var sz = tex.get_size()
 			if sz.x > 0 and sz.y > 0:
-				avatar_sprite.scale = Vector2(64.0, 64.0) / sz
+				avatar_sprite.scale = Vector2(200, 200) / sz
 				
 func _destroy_card_immediately(c: Node) -> void:
 	if is_instance_valid(c):
@@ -81,6 +81,18 @@ func sap_xep(trump_kind: String = "") -> void:
 		return a.kind < b.kind
 	)
 
+func get_base_pos() -> Vector2:
+	#enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
+	var size = 100
+	if (seat_pos == SeatPos.BOTTOM): return Vector2(0, (-2) * size)
+	elif (seat_pos == SeatPos.RIGHT): return Vector2((-1) * size, 0)
+	elif (seat_pos == SeatPos.TOP_RIGHT): return Vector2(size * -0.75, size * 0.75)
+	elif (seat_pos == SeatPos.TOP): return Vector2(0, size)
+	elif (seat_pos == SeatPos.TOP_LEFT): return Vector2(size * 0.75, size * 0.75)
+	elif (seat_pos == SeatPos.LEFT): return Vector2(2 * size, 0)
+	return Vector2(0, 0)
+	
+
 func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_sort: bool = false) -> void:
 	if force_sort or not has_custom_order:
 		sap_xep(trump_kind)
@@ -125,13 +137,13 @@ func show_bai(trump_kind: String = "", preserve_selection: bool = true, force_so
 
 		# Nếu lá bài mới vừa được tạo (đang ở Vector2.ZERO) hoặc là bài của đối thủ -> Đặt thẳng vào vị trí chuẩn
 		var is_newly_spawned := (c.base_pos == Vector2.ZERO and c.position == Vector2.ZERO)
-		c.base_pos = new_base_pos
+		c.base_pos = new_base_pos + get_base_pos()
 
 		if not preserve_selection:
 			c.is_choose = false
 
 		if not is_local or is_newly_spawned:
-			c.position = c.base_pos + (Vector2(0, Card.LIFT_Y) if (c.is_choose and is_local) else Vector2.ZERO)
+			c.position = c.base_pos + (Vector2(0, Card.LIFT_Y) if (c.is_choose and is_local) else Vector2.ZERO) + get_base_pos()
 			c.rotation_degrees = c.base_rot_deg
 
 	for c in my_cards:

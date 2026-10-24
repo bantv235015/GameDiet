@@ -2,51 +2,100 @@
 
 [ext_resource type="Script" uid="uid://b1h0q1ru2ueag" path="res://diet_menu.gd" id="1_vtj6r"]
 [ext_resource type="FontFile" uid="uid://d11w4gdbww7de" path="res://font/m6x11plus.ttf" id="2_0d1h1"]
+[ext_resource type="Texture2D" uid="uid://c0fai7kdrw8or" path="res://sprite/menuBG2.png" id="2_tcekj"]
 
 [node name="DietMenu" type="Control" unique_id=555233918]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_vtj6r")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1066004067]
-layout_mode = 0
-offset_right = 1201.0
-offset_bottom = 721.0
+[node name="MenuBg2" type="Sprite2D" parent="." unique_id=706434963]
+position = Vector2(956.0002, 540)
+scale = Vector2(2.4424553, 2.4646118)
+texture = ExtResource("2_tcekj")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=226104999]
+custom_maximum_size = Vector2(1000, -1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1066004067]
+layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_constants/separation = 20
 
-[node name="TitleLabel" type="Label" parent="VBoxContainer" unique_id=1834497338]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=597966744]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_0d1h1")
+theme_override_constants/margin_bottom = 150
 
-[node name="IPInput" type="LineEdit" parent="VBoxContainer" unique_id=504942214]
+[node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer" unique_id=1834497338]
 layout_mode = 2
+size_flags_vertical = 6
+theme_override_colors/font_color = Color(0.68235296, 0.68235296, 0.827451, 1)
 theme_override_fonts/font = ExtResource("2_0d1h1")
-placeholder_text = "IP"
-alignment = 1
-
-[node name="BtnOffline" type="Button" parent="VBoxContainer" unique_id=1278253702]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_0d1h1")
-text = "OFF"
-
-[node name="BtnHost" type="Button" parent="VBoxContainer" unique_id=1225273476]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_0d1h1")
-text = "HOST"
-
-[node name="BtnJoin" type="Button" parent="VBoxContainer" unique_id=549239327]
-propagate_maximum_size = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_0d1h1")
-text = "JOIN"
-
-[node name="Status" type="Label" parent="VBoxContainer" unique_id=1849285095]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_0d1h1")
-text = "STATUS"
+theme_override_font_sizes/font_size = 300
+text = "Diệt Đê"
 horizontal_alignment = 1
 
-[connection signal="pressed" from="VBoxContainer/BtnOffline" to="." method="_on_btn_offline_pressed"]
-[connection signal="pressed" from="VBoxContainer/BtnHost" to="." method="_on_btn_host_pressed"]
-[connection signal="pressed" from="VBoxContainer/BtnJoin" to="." method="_on_btn_join_pressed"]
+[node name="BtnOffline" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1278253702]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
+theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
+theme_override_colors/font_hover_color = Color(0.7968806, 0.5253383, 0.9227442, 1)
+theme_override_fonts/font = ExtResource("2_0d1h1")
+theme_override_font_sizes/font_size = 80
+text = "Chơi với máy"
+
+[node name="BtnHost" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1225273476]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
+theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
+theme_override_colors/font_hover_color = Color(0.79607844, 0.5254902, 0.92156863, 1)
+theme_override_fonts/font = ExtResource("2_0d1h1")
+theme_override_font_sizes/font_size = 80
+text = "Tạo phòng chơi"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=419620936]
+layout_mode = 2
+
+[node name="IPInput" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=504942214]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("2_0d1h1")
+theme_override_font_sizes/font_size = 80
+placeholder_text = "Nhập ID phòng"
+alignment = 1
+
+[node name="BtnJoin" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=549239327]
+propagate_maximum_size = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
+theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
+theme_override_colors/font_hover_color = Color(0.79607844, 0.5254902, 0.92156863, 1)
+theme_override_fonts/font = ExtResource("2_0d1h1")
+theme_override_font_sizes/font_size = 80
+text = "Tham gia
+"
+
+[node name="Status" type="Label" parent="MarginContainer/VBoxContainer" unique_id=756763107]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
+theme_override_font_sizes/font_size = 80
+text = "Status"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/BtnOffline" to="." method="_on_btn_offline_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/BtnHost" to="." method="_on_btn_host_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/BtnJoin" to="." method="_on_btn_join_pressed"]
