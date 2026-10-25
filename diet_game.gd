@@ -31,6 +31,7 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 @onready var btn_chan: Button = $UI/Chan/BtnChan
 @onready var btn_thoi: Button = $UI/Thoi/BtnThoi
 @onready var btn_be: Button = $UI/Be/BtnBe
+@onready var btn_back: Button = $UI/Back/BtnBack
 @onready var btn_sprite_1: Sprite2D = $UI/DanhGui/btn1
 @onready var btn_sprite_2: Sprite2D = $UI/Thoi/btn2
 
@@ -130,7 +131,8 @@ func _resize_all_scene_nodes() -> void:
 	_resize_single_node(btn_danh_gui)
 	_resize_single_node(btn_chan)
 	_resize_single_node(btn_thoi)
-	_resize_single_node(btn_be) 
+	_resize_single_node(btn_be)
+	_resize_single_node(btn_back) 
 	_resize_single_node(btn_sprite_1, true)
 	_resize_single_node(btn_sprite_2, true)
 func _ready() -> void:
@@ -436,3 +438,6 @@ func _on_btn_thoi_pressed() -> void:
 
 func _on_btn_be_pressed() -> void:
 	gm.client_be()
+
+func _on_btn_back_pressed() -> void:
+	get_tree().change_scene_to_file("res://diet_menu.tscn")

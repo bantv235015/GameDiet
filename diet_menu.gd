@@ -45,10 +45,10 @@ func calc_num(num: int) -> int:
 	var new_size := get_new_size()
 	return new_size.x * num / OLD_SIZE.x
 
-func resize_node_font(node) -> void:
+func resize_node_font(node, old_size) -> void:
 	var new_size := get_new_size()
 	var temp = new_size.x / OLD_SIZE.x
-	node.add_theme_font_size_override("font_size", node.get_theme_font_size("font_size") * temp)
+	node.add_theme_font_size_override("font_size", old_size * temp)
 	return
 
 func _ready() -> void:
@@ -94,8 +94,9 @@ func _resize_menu_nodes() -> void:
 	if status:
 		status.size = calc_size(_status_orig_size)
 		status.position = calc_pos(_status_orig_pos)
-	for node in [btn_offline, btn_host, btn_join, ip_input, title_label, status]:
-		if node: resize_node_font(node)
+	for node in [btn_offline, btn_host, btn_join, ip_input, status]:
+		if node: resize_node_font(node, 80)
+	if title_label: resize_node_font(title_label, 300)
 	if title_margin:
 		title_margin.add_theme_constant_override("margin_bottom", calc_num(_title_margin_orig_bot))
 	if main_margin:
@@ -150,22 +151,22 @@ func _build_top_left_profile_ui() -> void:
 
 	var hint_lbl := Label.new()
 	hint_lbl.text = "Hồ sơ:"
-	hint_lbl.add_theme_font_size_override("font_size", 30)
+	hint_lbl.add_theme_font_size_override("font_size", 50)
 	hint_lbl.modulate = Color(0.8, 0.85, 0.8)
 	vbox_info.add_child(hint_lbl)
 
 	# Nút hiển thị Tên (Bấm vào để hiện ô sửa tên)
 	name_btn = Button.new()
 	name_btn.flat = true
-	name_btn.add_theme_font_size_override("font_size", 30)
+	name_btn.add_theme_font_size_override("font_size", 50)
 	name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_btn.pressed.connect(_on_name_clicked)
 	vbox_info.add_child(name_btn)
 
 	# Ô nhập tên (Ẩn mặc định, hiện ra khi bấm vào tên, nhấn Enter hoặc click ra ngoài tự lưu)
 	name_edit = LineEdit.new()
-	name_edit.custom_minimum_size = Vector2(150, 60)
-	name_edit.add_theme_font_size_override("font_size", 30)
+	name_edit.custom_minimum_size = Vector2(200, 60)
+	name_edit.add_theme_font_size_override("font_size", 50)
 	name_edit.visible = false
 	name_edit.text_submitted.connect(_on_name_submitted)
 	name_edit.focus_exited.connect(_on_name_focus_exited)
