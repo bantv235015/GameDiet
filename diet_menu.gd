@@ -175,41 +175,55 @@ func _build_top_left_profile_ui() -> void:
 func _build_avatar_selector_popup() -> void:
 	avatar_popup = PanelContainer.new()
 	avatar_popup.visible = false
-	avatar_popup.position = calc_pos(Vector2(20, 95))
+	avatar_popup.position = calc_pos(Vector2(40, 270))
 	avatar_popup.scale = calc_size(Vector2.ONE)
 	avatar_popup.z_index = 50
 	add_child(avatar_popup)
 
+	var popup_margin := MarginContainer.new()
+	popup_margin.add_theme_constant_override("margin_left", 24)
+	popup_margin.add_theme_constant_override("margin_right", 24)
+	popup_margin.add_theme_constant_override("margin_top", 20)
+	popup_margin.add_theme_constant_override("margin_bottom", 24)
+	avatar_popup.add_child(popup_margin)
+
 	var vbox := VBoxContainer.new()
-	avatar_popup.add_child(vbox)
+	vbox.add_theme_constant_override("separation", 20)
+	popup_margin.add_child(vbox)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 20)
 	vbox.add_child(header)
 
 	var title := Label.new()
 	title.text = "Chọn Avatar của bạn:"
+	title.add_theme_font_size_override("font_size", 42)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "✖"
+	close_btn.text = " X "
+	close_btn.custom_minimum_size = Vector2(72, 72)
+	close_btn.add_theme_font_size_override("font_size", 40)
 	close_btn.pressed.connect(func(): avatar_popup.visible = false)
 	header.add_child(close_btn)
 
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 24)
 	vbox.add_child(grid)
 
 	if UserProfile.available_avatars.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "Chưa có ảnh trong res://sprite/character_avatar"
+		empty_lbl.add_theme_font_size_override("font_size", 32)
 		vbox.add_child(empty_lbl)
 	else:
 		for path in UserProfile.available_avatars:
 			var item_btn := TextureButton.new()
-			item_btn.custom_minimum_size = Vector2(64, 64)
+			item_btn.custom_minimum_size = Vector2(160, 160)
 			item_btn.ignore_texture_size = true
 			item_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 			item_btn.texture_normal = UserProfile.get_avatar_texture(path)
@@ -219,7 +233,6 @@ func _build_avatar_selector_popup() -> void:
 				avatar_popup.visible = false
 			)
 			grid.add_child(item_btn)
-
 func _refresh_profile_display() -> void:
 	if avatar_btn:
 		avatar_btn.texture_normal = UserProfile.get_avatar_texture(UserProfile.avatar_path)

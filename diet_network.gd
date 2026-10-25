@@ -250,8 +250,15 @@ func _handle_incoming_packet(msg: Dictionary) -> void:
 				_broadcast_lobby()
 		"enter_game":
 			get_tree().change_scene_to_file("res://diet_game.tscn")
+		"return_to_lobby":
+			if not is_host:
+				lobby_slots.clear()
+				for s in msg.get("slots", []):
+					if typeof(s) == TYPE_DICTIONARY:
+						lobby_slots.append(s)
+				lobby_updated.emit()
+			get_tree().change_scene_to_file("res://diet_lobby.tscn")
 		"game_msg":
-			# Chuyển tiếp gói tin trong ván đấu cho DietGameManager xử lý
 			game_packet_received.emit(sender_id, msg)
 
 func _register_player_on_host(sender: int, p_name: String, p_avatar: String) -> void:
@@ -299,3 +306,16 @@ func request_start_match() -> void:
 		return
 	send_to_all({"net_cmd": "enter_game"})
 	get_tree().change_scene_to_file("res://diet_game.tscn")
+
+func return_to_lobby() -> void:
+	if is_online:
+		if is_host:
+			for slot in lobby_slots:
+				slot["ready"] = bool(slot.get("is_host", false))
+			send_to_all({
+				"net_cmd": "return_to_lobby",
+				"slots": lobby_slots
+			})
+			get_tree().change_scene_to_file("res://diet_lobby.tscn")
+	else:
+		get_tree().change_scene_to_file("res://diet_lobby.tscn")

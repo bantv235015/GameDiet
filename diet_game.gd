@@ -34,6 +34,7 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 @onready var btn_back: Button = $UI/Back/BtnBack
 @onready var btn_sprite_1: Sprite2D = $UI/DanhGui/btn1
 @onready var btn_sprite_2: Sprite2D = $UI/Thoi/btn2
+@onready var btn_sprite_3: Sprite2D = $UI/Back/btn3
 
 var active_players: Array[DietPlayer] = []
 var _prev_queue_count: int = 0
@@ -135,6 +136,7 @@ func _resize_all_scene_nodes() -> void:
 	_resize_single_node(btn_back) 
 	_resize_single_node(btn_sprite_1, true)
 	_resize_single_node(btn_sprite_2, true)
+	_resize_single_node(btn_sprite_3, true)
 func _ready() -> void:
 	_resize_all_scene_nodes()
 	if not get_tree().root.size_changed.is_connected(_on_viewport_size_changed):

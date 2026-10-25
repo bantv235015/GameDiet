@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://maa58tvk4agt" path="res://diet_game_manager.gd" id="2_fe5ph"]
 [ext_resource type="Texture2D" uid="uid://dpeadbihgl1ns" path="res://sprite/menuBG.png" id="3_46783"]
 [ext_resource type="Texture2D" uid="uid://bpsg3oe1p6vbf" path="res://sprite/btn.png" id="4_rhdkn"]
+[ext_resource type="Texture2D" uid="uid://l24jte7ii4nm" path="res://sprite/back_btn.png" id="5_rhdkn"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_46783"]
 
@@ -29,6 +30,22 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dh1hb"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s8w7p"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tqpvr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhdkn"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 15
+border_width_top = 15
+border_width_right = 15
+border_width_bottom = 15
+border_color = Color(0.2702219, 0.27022195, 0.27022174, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0l83d"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f8bq8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xkut2"]
 
 [node name="DietGame" type="Node2D" unique_id=1661435808]
 script = ExtResource("1_fe5ph")
@@ -218,19 +235,20 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="btn3" type="Sprite2D" parent="UI/Back" unique_id=485684908]
+position = Vector2(100, 75)
+texture = ExtResource("5_rhdkn")
 
 [node name="BtnBack" type="Button" parent="UI/Back" unique_id=199451696]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 4.0
-offset_right = 206.0
-offset_bottom = 154.0
+offset_right = 200.0
+offset_bottom = 150.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_jg50u")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_dh1hb")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_s8w7p")
-text = "Back"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tqpvr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rhdkn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_0l83d")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_f8bq8")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_xkut2")
 
 [node name="DietGameManager" type="Node" parent="." unique_id=989256507]
 script = ExtResource("2_fe5ph")

@@ -325,8 +325,14 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 	# Mở lại quyền gửi bài cho tất cả người chơi vì trên sàn vừa có thêm lá chặn mới
 	for attacker in active_players:
 		attacker.has_said_thoi = false
-
-	_notify_status("🛡️ %s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
+		
+	if defender.my_cards.is_empty():
+		_notify_status("🛡️ %s đã đánh hết bài trên tay (%s)! Các người chơi khác có thể gửi thêm bài hoặc bấm 'Thôi'." % [
+			defender.player_name,
+			" | ".join(log_pairs)
+		])
+	else:
+		_notify_status("🛡️ %s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
 	_broadcast_state()
 	_check_round_completion()
 	return true
@@ -352,6 +358,9 @@ func action_be(player_idx: int) -> bool:
 	if not is_authority or state != State.FREE_ACTION:
 		return false
 	if player_idx != defender_idx or defender_chose_be:
+		return false
+	# Nếu người chặn đã hết bài trên tay thì đã thắng lượt này, không được bấm Bê
+	if active_players[defender_idx].my_cards.is_empty():
 		return false
 	if hit_queue.is_empty() and beaten_stack.is_empty():
 		return false
@@ -398,9 +407,12 @@ func _check_round_completion() -> void:
 			_resolve_round_end(true)
 		return
 
-	# Trường hợp 2: Người chặn đánh hết sạch bài trên tay và Queue trống -> Chặn thành công
-	if defender.my_cards.is_empty() and hit_queue.is_empty():
-		_resolve_round_end(false)
+	# Trường hợp 2: Người chặn đã đánh HẾT SẠCH BÀI trên tay -> Người chặn đã thắng lượt này!
+	# Chờ tất cả người chơi khác gửi thêm bài xuống bàn cho đến khi toàn bộ bấm "Thôi",
+	# sau đó toàn bộ bài (đã chặn và chưa chặn) đều đưa vào Discard Pile.
+	if defender.my_cards.is_empty():
+		if _all_attackers_done():
+			_resolve_round_end(false)
 		return
 
 	# Trường hợp 3: Tất cả người tấn công đã chọn "Thôi" và Queue đã chặn hết -> Đưa vào Discard Pile
@@ -428,6 +440,8 @@ func _resolve_round_end(defender_took_cards: bool) -> void:
 		for pair in beaten_stack:
 			discard_pile_data.append(pair.attack)
 			discard_pile_data.append(pair.defend)
+		for q_card in hit_queue:
+			discard_pile_data.append(q_card)
 
 	hit_queue.clear()
 	beaten_stack.clear()
@@ -497,8 +511,15 @@ func _check_game_over() -> bool:
 		_notify_status(summary)
 		_broadcast_state()
 		game_over_summary.emit(rank_names, loser_name)
+
+		# Tự động đưa toàn bộ người chơi trở về Lobby sau 3.5 giây
+		_return_all_to_lobby_after_delay()
 		return true
 	return false
+
+func _return_all_to_lobby_after_delay() -> void:
+	await get_tree().create_timer(3.5).timeout
+	DietNetwork.return_to_lobby()
 
 func _next_active_player_from(idx: int) -> int:
 	var n := active_players.size()
@@ -520,7 +541,9 @@ func _process_bots() -> void:
 
 	if state == State.FREE_ACTION:
 		var defender := active_players[defender_idx]
-		if defender.is_bot and not defender_chose_be and not hit_queue.is_empty():
+		# CHỈ bắt Bot chặn hoặc Bê khi Bot vẫn còn bài trên tay!
+		# Nếu Bot chặn đã hết sạch bài trên tay thì không phải Bê, chuyển xuống cho các Bot khác gửi bài/Thôi.
+		if defender.is_bot and not defender_chose_be and not hit_queue.is_empty() and not defender.my_cards.is_empty():
 			var def_card := defender.bot_choose_defense(hit_queue[0], trump_kind)
 			if def_card != null:
 				action_defend_multi(defender_idx, [defender.my_cards.find(def_card)])
@@ -534,7 +557,7 @@ func _process_bots() -> void:
 			var bot := active_players[i]
 			if not bot.is_bot or bot.is_finished or bot.has_said_thoi:
 				continue
-			if defender_max_take_capacity > 0:
+			if defender_max_take_capacity > 0 or defender.my_cards.is_empty():
 				var throw_card := bot.bot_choose_throw_in(round_value_map, trump_kind, deck.size())
 				if throw_card != null:
 					action_attack_or_throw_in(i, [bot.my_cards.find(throw_card)])

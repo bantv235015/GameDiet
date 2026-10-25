@@ -63,10 +63,10 @@ func _ready() -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		if not btn.gui_input.is_connected(_on_btn_gui_input):
 			btn.gui_input.connect(_on_btn_gui_input)
-		if not btn.mouse_entered.is_connected(_on_mouse_entered):
-			btn.mouse_entered.connect(_on_mouse_entered)
-		if not btn.mouse_exited.is_connected(_on_mouse_exited):
-			btn.mouse_exited.connect(_on_mouse_exited)
+		#if not btn.mouse_entered.is_connected(_on_mouse_entered):
+			#btn.mouse_entered.connect(_on_mouse_entered)
+		#if not btn.mouse_exited.is_connected(_on_mouse_exited):
+			#btn.mouse_exited.connect(_on_mouse_exited)
 	_refresh_visual()
 
 func _process(delta: float) -> void:
