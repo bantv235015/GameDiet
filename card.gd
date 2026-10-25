@@ -15,7 +15,9 @@ const CARD_FOLDER_PATH := "res://cards/"
 const CARD_BACK_PATH := "res://cards/red_back_card.png"
 const LIFT_Y := -24.0
 const HOVER_LIFT_Y := -10.0
-const DRAG_THRESHOLD := 8.0
+const DRAG_THRESHOLD := 18.0
+
+static var _texture_cache: Dictionary = {}
 
 var is_choose: bool = false
 var is_face_up: bool = true
@@ -63,10 +65,6 @@ func _ready() -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		if not btn.gui_input.is_connected(_on_btn_gui_input):
 			btn.gui_input.connect(_on_btn_gui_input)
-		#if not btn.mouse_entered.is_connected(_on_mouse_entered):
-			#btn.mouse_entered.connect(_on_mouse_entered)
-		#if not btn.mouse_exited.is_connected(_on_mouse_exited):
-			#btn.mouse_exited.connect(_on_mouse_exited)
 	_refresh_visual()
 
 func _process(delta: float) -> void:
@@ -226,6 +224,15 @@ static func suit_rank(k: String) -> int:
 		'A': return 3
 	return 0
 
+static func _get_cached_tex(path: String) -> Texture2D:
+	if _texture_cache.has(path):
+		return _texture_cache[path]
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = load(path)
+		_texture_cache[path] = tex
+		return tex
+	return null
+
 func _refresh_visual() -> void:
 	if not is_node_ready():
 		await ready
@@ -235,21 +242,22 @@ func _refresh_visual() -> void:
 		return
 
 	if not is_face_up:
-		if ResourceLoader.exists(CARD_BACK_PATH):
-			sprite.texture = load(CARD_BACK_PATH)
-		elif ResourceLoader.exists("res://red_back_card.png"):
-			sprite.texture = load("res://red_back_card.png")
+		var back_tex := _get_cached_tex(CARD_BACK_PATH)
+		if back_tex == null:
+			back_tex = _get_cached_tex("res://red_back_card.png")
+		if back_tex:
+			sprite.texture = back_tex
 		return
 
 	var texture_path := "%s%d_%s.png" % [CARD_FOLDER_PATH, value, kind]
-	if ResourceLoader.exists(texture_path):
-		sprite.texture = load(texture_path)
-	else:
+	var tex := _get_cached_tex(texture_path)
+	if tex == null:
 		var root_path := "res://%d_%s.png" % [value, kind]
-		if ResourceLoader.exists(root_path):
-			sprite.texture = load(root_path)
-		else:
-			push_warning("Không tìm thấy sprite lá bài: " + texture_path)
+		tex = _get_cached_tex(root_path)
+	if tex:
+		sprite.texture = tex
+	else:
+		push_warning("Không tìm thấy sprite lá bài: " + texture_path)
 
 func set_choose(c: bool) -> void:
 	if is_choose == c:

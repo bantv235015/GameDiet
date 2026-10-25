@@ -63,7 +63,6 @@ func _tra_chanh_pos(seat_pos: SeatPos) -> Vector2:
 		tra_chanh.rotation_degrees = -90
 		avatar_sprite.rotation_degrees = -90
 		name_label.rotation_degrees = -90
-		print(seat_pos)
 		return Vector2(y, -x) 
 	elif (seat_pos == SeatPos.TOP_RIGHT || seat_pos == SeatPos.TOP_LEFT || seat_pos == SeatPos.TOP): 
 		tra_chanh.rotation_degrees = 180
@@ -87,6 +86,7 @@ func _save_orig_nodes() -> void:
 		_name_label_size_font = name_label.get_theme_font_size("font_size")
 	if tra_chanh:
 		_tra_chanh_orig_scale = tra_chanh.scale
+
 func resize_player_nodes() -> void:
 	_save_orig_nodes()
 	if avatar_sprite:
@@ -101,6 +101,8 @@ func resize_player_nodes() -> void:
 		name_label.add_theme_font_size_override("font_size", calc_num(_name_label_size_font))
 
 func set_avatar(path: String) -> void:
+	if avatar_path == path and avatar_sprite and avatar_sprite.texture != null:
+		return
 	avatar_path = path
 	if not is_node_ready():
 		await ready
@@ -160,7 +162,6 @@ func sap_xep(trump_kind: String = "") -> void:
 	)
 
 func get_base_pos() -> Vector2:
-	#enum SeatPos { BOTTOM, RIGHT, TOP_RIGHT, TOP, TOP_LEFT, LEFT }
 	var size = 100
 	var raw_pos := Vector2.ZERO
 	if (seat_pos == SeatPos.BOTTOM): 
@@ -289,7 +290,6 @@ func update_info_label(role_tag: String = "", chose_be: bool = false) -> void:
 func sync_dummy_cards(count: int) -> void:
 	if is_local:
 		return
-	# SỬA TẠI ĐÂY: Nếu số lá bài của đối thủ không đổi (ví dụ khi bấm Thôi) thì giữ nguyên, không xóa đi tạo lại
 	if my_cards.size() == count:
 		return
 
@@ -307,8 +307,6 @@ func sync_dummy_cards(count: int) -> void:
 		my_cards.append(c)
 	show_bai("", false, false)
 
-# Trong game Diệt mỗi thao tác chỉ đánh/chặn 1 lá bài
-# Nếu người chơi lỡ tích chọn nhiều lá thì lấy lá đầu tiên được chọn
 func get_single_chosen_card() -> Card:
 	for c in my_cards:
 		if c.is_choose:
@@ -334,14 +332,12 @@ func remove_multiple_cards(cards: Array, trump_kind: String = "") -> void:
 	show_bai(trump_kind, false)
 
 # ==================== AI CHO BOT ====================
-# 1. Khi Bot là người mở màn lượt đánh: chọn lá nhỏ nhất (ưu tiên không phải Chủ)
 func bot_choose_initial_attack(trump_kind: String) -> Card:
 	if my_cards.is_empty():
 		return null
 	sap_xep(trump_kind)
 	return my_cards[0]
 
-# 2. Khi Bot là người Chặn: tìm lá nhỏ nhất chặn được target_card. Không có thì trả về null (để Bê)
 func bot_choose_defense(target_card: Dictionary, trump_kind: String) -> Card:
 	if my_cards.is_empty():
 		return null
@@ -351,14 +347,12 @@ func bot_choose_defense(target_card: Dictionary, trump_kind: String) -> Card:
 			return c
 	return null
 
-# 3. Khi Bot là người Gửi bài: tìm lá có value nằm trong round_value_map (tránh gửi lá Chủ to khi bộ bài còn nhiều)
 func bot_choose_throw_in(round_value_map: Dictionary, trump_kind: String, deck_remaining: int) -> Card:
 	if my_cards.is_empty():
 		return null
 	sap_xep(trump_kind)
 	for c in my_cards:
 		if DietEval.can_hit(c, round_value_map):
-			# Nếu còn bài bốc thì Bot giữ lại lá Chủ lớn (> 10) không gửi phí
 			if deck_remaining > 0 and c.kind == trump_kind and DietEval.effective_val(c.value) > 10:
 				continue
 			return c

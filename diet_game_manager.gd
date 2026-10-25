@@ -31,6 +31,7 @@ var defender_max_take_capacity: int = 0       # Số lá tối đa có thể g�
 var win_order: Array[int] = []
 
 var _bot_cooldown: float = 0.0
+var _last_status_msg: String = ""
 
 func _process(delta: float) -> void:
 	if not is_authority:
@@ -128,6 +129,26 @@ func _begin_new_round(starter: int, defender: int, is_first_round: bool = false)
 	_notify_status(msg)
 	_broadcast_state()
 
+# Hỗ trợ tìm Card theo Dictionary {"value", "kind"} hoặc theo index nguyên
+func _resolve_cards_from_payload(p: DietPlayer, card_payload: Array) -> Array[Card]:
+	var chosen_cards: Array[Card] = []
+	var used_idx := {}
+	for item in card_payload:
+		if typeof(item) == TYPE_DICTIONARY:
+			var v := int(item.get("value", 0))
+			var k := String(item.get("kind", ""))
+			for i in range(p.my_cards.size()):
+				if not used_idx.has(i) and p.my_cards[i].value == v and p.my_cards[i].kind == k:
+					used_idx[i] = true
+					chosen_cards.append(p.my_cards[i])
+					break
+		else:
+			var i := int(item)
+			if i >= 0 and i < p.my_cards.size() and not used_idx.has(i):
+				used_idx[i] = true
+				chosen_cards.append(p.my_cards[i])
+	return chosen_cards
+
 # ================= CÁC HÀNH ĐỘNG TRONG LƯỢT =================
 
 # 1. Đánh mở màn hoặc Gửi thêm bài (Hỗ trợ đánh 1 hoặc NHIỀU lá cùng lúc)
@@ -143,23 +164,11 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 	if p.is_finished:
 		return false
 
-	# Lọc lấy danh sách các đối tượng Card hợp lệ từ mảng index
-	var chosen_cards: Array[Card] = []
-	var used_idx := {}
-	for idx in card_indices:
-		var i := int(idx)
-		if i >= 0 and i < p.my_cards.size() and not used_idx.has(i):
-			used_idx[i] = true
-			chosen_cards.append(p.my_cards[i])
-
+	var chosen_cards: Array[Card] = _resolve_cards_from_payload(p, card_indices)
 	if chosen_cards.is_empty():
 		return false
 
 	var defender := active_players[defender_idx]
-	# Kiểm tra sức chứa: số lá gửi thêm không được vượt quá khả năng chặn còn lại của người chặn
-	#if chosen_cards.size() > defender_max_take_capacity:
-		#_notify_to_player(player_idx, "⚠️ Số lá đánh ra vượt quá số bài người chặn có thể đỡ (%d lá)!" % defender_max_take_capacity)
-		#return false
 
 	# KIỂM TRA ĐIỀU KIỆN HỢP LỆ CỦA CÁC LÁ BÀI ĐƯỢC CHỌN
 	if state == State.WAITING_FIRST_ATTACK:
@@ -194,7 +203,6 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 	# Xử lý việc đưa bài vào bàn hoặc đưa thẳng lên tay người chặn (nếu người chặn đã chọn Bê)
 	if defender_chose_be:
 		# Người chặn đã chọn BÊ -> Bài gửi thêm đi thẳng lên tay người chặn!
-		# (Lưu ý: KHÔNG cập nhật round_value_map bằng các lá gửi thêm sau khi Bê để đúng luật "dựa vào map lúc chưa chọn bê")
 		for d in played_dicts:
 			var new_c: Card = preload("res://card.tscn").instantiate()
 			defender.add_child(new_c)
@@ -227,8 +235,6 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 	_check_round_completion()
 	return true
 
-# Thay thế từ hàm action_defend() đến hết file trong diet_game_manager.gd:
-
 # 2. Người chặn thực hiện Chặn 1 hoặc NHIỀU lá cùng lúc (Ghép cặp tối ưu nhất)
 func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 	if not is_authority or state != State.FREE_ACTION:
@@ -239,15 +245,7 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 		return false
 
 	var defender := active_players[defender_idx]
-
-	# Lọc các lá bài chặn được chọn trên tay
-	var chosen_def_cards: Array[Card] = []
-	var used_hand_idx := {}
-	for idx in card_indices:
-		var i := int(idx)
-		if i >= 0 and i < defender.my_cards.size() and not used_hand_idx.has(i):
-			used_hand_idx[i] = true
-			chosen_def_cards.append(defender.my_cards[i])
+	var chosen_def_cards: Array[Card] = _resolve_cards_from_payload(defender, card_indices)
 
 	if chosen_def_cards.is_empty():
 		return false
@@ -368,7 +366,6 @@ func action_be(player_idx: int) -> bool:
 	defender_chose_be = true
 
 	# QUAN TRỌNG: Reset toàn bộ cờ has_said_thoi về false khi người chặn chọn Bê
-	# để mọi người chơi (kể cả người trước đó đã bấm Thôi chờ xem chặn) đều có quyền gửi bồi bài hoặc bấm Thôi xác nhận!
 	for i in range(active_players.size()):
 		if i != defender_idx:
 			active_players[i].has_said_thoi = false
@@ -408,8 +405,6 @@ func _check_round_completion() -> void:
 		return
 
 	# Trường hợp 2: Người chặn đã đánh HẾT SẠCH BÀI trên tay -> Người chặn đã thắng lượt này!
-	# Chờ tất cả người chơi khác gửi thêm bài xuống bàn cho đến khi toàn bộ bấm "Thôi",
-	# sau đó toàn bộ bài (đã chặn và chưa chặn) đều đưa vào Discard Pile.
 	if defender.my_cards.is_empty():
 		if _all_attackers_done():
 			_resolve_round_end(false)
@@ -536,17 +531,15 @@ func _process_bots() -> void:
 		if starter.is_bot and not starter.is_finished:
 			var c := starter.bot_choose_initial_attack(trump_kind)
 			if c != null:
-				action_attack_or_throw_in(turn_starter_idx, [starter.my_cards.find(c)])
+				action_attack_or_throw_in(turn_starter_idx, [c.to_dict()])
 		return
 
 	if state == State.FREE_ACTION:
 		var defender := active_players[defender_idx]
-		# CHỈ bắt Bot chặn hoặc Bê khi Bot vẫn còn bài trên tay!
-		# Nếu Bot chặn đã hết sạch bài trên tay thì không phải Bê, chuyển xuống cho các Bot khác gửi bài/Thôi.
 		if defender.is_bot and not defender_chose_be and not hit_queue.is_empty() and not defender.my_cards.is_empty():
 			var def_card := defender.bot_choose_defense(hit_queue[0], trump_kind)
 			if def_card != null:
-				action_defend_multi(defender_idx, [defender.my_cards.find(def_card)])
+				action_defend_multi(defender_idx, [def_card.to_dict()])
 			else:
 				action_be(defender_idx)
 			return
@@ -560,7 +553,7 @@ func _process_bots() -> void:
 			if defender_max_take_capacity > 0 or defender.my_cards.is_empty():
 				var throw_card := bot.bot_choose_throw_in(round_value_map, trump_kind, deck.size())
 				if throw_card != null:
-					action_attack_or_throw_in(i, [bot.my_cards.find(throw_card)])
+					action_attack_or_throw_in(i, [throw_card.to_dict()])
 					return
 			action_thoi(i)
 			return
@@ -600,9 +593,9 @@ func _on_network_game_packet(sender_id: int, msg: Dictionary) -> void:
 					action_be(idx)
 
 func _notify_status(msg: String) -> void:
+	_last_status_msg = msg
 	status_message.emit(msg)
-	if DietNetwork.is_online and is_authority:
-		DietNetwork.send_to_all({"net_cmd": "game_msg", "game_action": "status", "text": msg})
+	# Gộp chung vào gói _broadcast_state() ngay sau đó để tránh bão gói tin rời rạc
 
 func _notify_to_player(player_idx: int, msg: String) -> void:
 	var pid := active_players[player_idx].peer_id
@@ -618,6 +611,7 @@ func notify_client_ready() -> void:
 func _broadcast_state() -> void:
 	var pub := {
 		"state": state,
+		"status_msg": _last_status_msg,
 		"player_count": active_players.size(),
 		"turn_starter_idx": turn_starter_idx,
 		"defender_idx": defender_idx,
@@ -660,6 +654,10 @@ func _rpc_sync_client(my_idx: int, hand_data: Array, pub: Dictionary) -> void:
 		parent_game.update_active_seats_count(server_p_count)
 
 	state = int(pub.get("state", State.IDLE))
+	var s_msg := String(pub.get("status_msg", ""))
+	if not s_msg.is_empty():
+		status_message.emit(s_msg)
+
 	turn_starter_idx = int(pub.get("turn_starter_idx", 0))
 	defender_idx = int(pub.get("defender_idx", 0))
 	defender_chose_be = bool(pub.get("defender_chose_be", false))
@@ -747,33 +745,35 @@ func client_attack_or_throw_in(cards: Array) -> void:
 	var my_idx := get_local_player_idx()
 	if my_idx < 0 or cards.is_empty():
 		return
-	var indices: Array[int] = []
+	var card_dicts: Array = []
 	for c in cards:
-		var idx := active_players[my_idx].my_cards.find(c)
-		if idx >= 0:
-			indices.append(idx)
-	if indices.is_empty():
+		if c is Card:
+			card_dicts.append(c.to_dict())
+		elif typeof(c) == TYPE_DICTIONARY:
+			card_dicts.append(c)
+	if card_dicts.is_empty():
 		return
 	if is_authority:
-		action_attack_or_throw_in(my_idx, indices)
+		action_attack_or_throw_in(my_idx, card_dicts)
 	else:
-		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_attack_multi", "card_indices": indices})
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_attack_multi", "card_indices": card_dicts})
 
 func client_defend_multi(cards: Array) -> void:
 	var my_idx := get_local_player_idx()
 	if my_idx < 0 or cards.is_empty():
 		return
-	var indices: Array[int] = []
+	var card_dicts: Array = []
 	for c in cards:
-		var idx := active_players[my_idx].my_cards.find(c)
-		if idx >= 0:
-			indices.append(idx)
-	if indices.is_empty():
+		if c is Card:
+			card_dicts.append(c.to_dict())
+		elif typeof(c) == TYPE_DICTIONARY:
+			card_dicts.append(c)
+	if card_dicts.is_empty():
 		return
 	if is_authority:
-		action_defend_multi(my_idx, indices)
+		action_defend_multi(my_idx, card_dicts)
 	else:
-		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_defend_multi", "card_indices": indices})
+		DietNetwork.send_to_peer(1, {"net_cmd": "game_msg", "game_action": "req_defend_multi", "card_indices": card_dicts})
 
 func client_thoi() -> void:
 	var my_idx := get_local_player_idx()

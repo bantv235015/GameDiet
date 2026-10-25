@@ -7,6 +7,7 @@ const AVATAR_DIR := "res://sprite/character_avatar"
 var player_name: String = "Người chơi"
 var avatar_path: String = ""
 var available_avatars: Array[String] = []
+var _avatar_cache: Dictionary = {}
 
 func _ready() -> void:
 	_scan_avatars()
@@ -66,10 +67,16 @@ func load_profile() -> void:
 		avatar_path = available_avatars[0]
 
 func get_avatar_texture(path: String) -> Texture2D:
+	if _avatar_cache.has(path):
+		return _avatar_cache[path]
 	if not path.is_empty() and ResourceLoader.exists(path):
-		return load(path)
+		var tex: Texture2D = load(path)
+		_avatar_cache[path] = tex
+		return tex
 	if not available_avatars.is_empty() and ResourceLoader.exists(available_avatars[0]):
-		return load(available_avatars[0])
+		var fallback: Texture2D = load(available_avatars[0])
+		_avatar_cache[path] = fallback
+		return fallback
 	return preload("res://icon.svg") if ResourceLoader.exists("res://icon.svg") else null
 
 # Sinh mã phòng P2P ngẫu nhiên gồm 6 ký tự dễ nhập trên cả máy tính lẫn điện thoại

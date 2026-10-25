@@ -41,6 +41,9 @@ var _prev_queue_count: int = 0
 var _prev_stack_count: int = 0
 var _orig_transforms: Dictionary = {}
 
+# Lưu các lá bài vừa đánh theo cơ chế Optimistic UI để hoàn tác nếu bị Host từ chối do xung đột mạng
+var _pending_predicted_cards: Array[Dictionary] = []
+
 # Khoảng cách hẹp chỉ đủ nhìn rõ góc hiển thị giá trị và chất của lá bài
 const COMPACT_OFFSET_X := 28.0
 const PAIR_DEFEND_OFFSET := Vector2(18.0, 14.0)
@@ -133,10 +136,11 @@ func _resize_all_scene_nodes() -> void:
 	_resize_single_node(btn_chan)
 	_resize_single_node(btn_thoi)
 	_resize_single_node(btn_be)
-	_resize_single_node(btn_back) 
+	_resize_single_node(btn_back)
 	_resize_single_node(btn_sprite_1, true)
 	_resize_single_node(btn_sprite_2, true)
 	_resize_single_node(btn_sprite_3, true)
+
 func _ready() -> void:
 	_resize_all_scene_nodes()
 	if not get_tree().root.size_changed.is_connected(_on_viewport_size_changed):
@@ -254,8 +258,10 @@ func _get_seat_presets(n: int, _vp: Vector2, _center: Vector2) -> Array:
 		6: return [bottom, right, top_right, top, top_left, left]
 	return [bottom, right, top, left]
 
-# ================= VẼ TRẠNG THÁI BÀN CHƠI =================
+# ================= VẼ TRẠNG THÁI BÀN CHƠI (TÁI SỬ DỤNG NODE CARD) =================
 func _on_state_synced(pub: Dictionary) -> void:
+	_pending_predicted_cards.clear()
+
 	var server_player_count := int(pub.get("player_count", active_players.size()))
 	update_active_seats_count(server_player_count)
 
@@ -266,47 +272,75 @@ func _on_state_synced(pub: Dictionary) -> void:
 	_update_player_badges_and_buttons(pub)
 
 func _render_unbeaten_queue(queue_data: Array) -> void:
-	for child in unbeaten_container.get_children():
-		child.queue_free()
+	var existing_cards := unbeaten_container.get_children()
+
+	# Nếu số lá trên bàn giảm đi (ví dụ lá bài vừa bị chặn hoặc sang lượt mới) -> Xóa các Node dư thừa
+	while existing_cards.size() > queue_data.size():
+		var extra_node: Node = existing_cards.pop_back()
+		unbeaten_container.remove_child(extra_node)
+		extra_node.queue_free()
+
+	var target_scale := calc_size(Vector2(0.75, 0.75))
 
 	for i in range(queue_data.size()):
 		var d: Dictionary = queue_data[i]
 		if d == null or typeof(d) != TYPE_DICTIONARY:
 			continue
-		var c: Card = preload("res://card.tscn").instantiate()
-		unbeaten_container.add_child(c)
-		c.setup(int(d.get("value", 3)), String(d.get("kind", "D")), true)
-		c.interactable = false
-		# Thu nhỏ bài khi đặt trên bàn (0.75x so với 1.0x trên tay) theo kích thước màn hình mới
-		c.base_scale = calc_size(Vector2(0.75, 0.75))
-		c.scale = c.base_scale
-
+		var v := int(d.get("value", 3))
+		var k := String(d.get("kind", "D"))
 		var target_pos := calc_pos(Vector2(i * COMPACT_OFFSET_X, 0.0))
-		c.base_pos = target_pos
-		c.base_z_index = i
-		c.z_index = i
 
-		if i >= _prev_queue_count:
-			# Lấy đúng vị trí ghế của người chơi đã đánh/gửi lá bài này
+		# Nếu Node tại vị trí i đã tồn tại -> Tái sử dụng, giữ nguyên Tween nếu đang bay
+		if i < existing_cards.size():
+			var c_exist := existing_cards[i] as Card
+			if c_exist.value != v or c_exist.kind != k:
+				c_exist.setup(v, k, true)
+			c_exist.interactable = false
+			c_exist.base_scale = target_scale
+			c_exist.base_pos = target_pos
+			c_exist.base_z_index = i
+			c_exist.z_index = i
+			if not c_exist.is_animating_slam:
+				c_exist.position = target_pos
+				c_exist.scale = target_scale
+		else:
+			# Chỉ khởi tạo Node mới và chạy hiệu ứng Slam cho các lá bài thực sự mới xuất hiện
+			var c: Card = preload("res://card.tscn").instantiate()
+			unbeaten_container.add_child(c)
+			c.setup(v, k, true)
+			c.interactable = false
+			c.base_scale = target_scale
+			c.scale = c.base_scale
+			c.base_pos = target_pos
+			c.base_z_index = i
+			c.z_index = i
+
 			var from_idx := int(d.get("from_player", gm.turn_starter_idx))
 			var spawn_global := unbeaten_container.global_position
 			if from_idx >= 0 and from_idx < active_players.size():
 				spawn_global = active_players[from_idx].global_position
-			var delay := (i - _prev_queue_count) * 0.12
+			var delay := maxi(0, i - existing_cards.size()) * 0.12
 			c.play_slam_animation(spawn_global, target_pos, delay)
-		else:
-			c.position = target_pos
 
 	_prev_queue_count = queue_data.size()
 
 func _render_beaten_stack(stack_data: Array) -> void:
-	for child in beaten_container.get_children():
-		child.queue_free()
+	var existing_nodes := beaten_container.get_children()
+	var required_node_count := stack_data.size() * 2
+
+	# Xóa các cặp Node thừa khi sang lượt mới
+	while existing_nodes.size() > required_node_count:
+		var extra_node: Node = existing_nodes.pop_back()
+		beaten_container.remove_child(extra_node)
+		extra_node.queue_free()
 
 	var def_idx := gm.defender_idx
 	var def_global := beaten_container.global_position
 	if def_idx >= 0 and def_idx < active_players.size():
 		def_global = active_players[def_idx].global_position
+
+	var target_scale := calc_size(Vector2(0.75, 0.75))
+	var existing_pair_count := existing_nodes.size() / 2
 
 	for i in range(stack_data.size()):
 		var pair: Dictionary = stack_data[i]
@@ -314,36 +348,61 @@ func _render_beaten_stack(stack_data: Array) -> void:
 			continue
 		var atk: Dictionary = pair.get("attack", {})
 		var def: Dictionary = pair.get("defend", {})
+		var atk_v := int(atk.get("value", 3))
+		var atk_k := String(atk.get("kind", "D"))
+		var def_v := int(def.get("value", 3))
+		var def_k := String(def.get("kind", "D"))
+
 		var base_x := calc_pos(Vector2(i * PAIR_GROUP_STEP_X, 0.0)).x
+		var atk_target_pos := Vector2(base_x, 0.0)
+		var def_target_pos := atk_target_pos + calc_pos(PAIR_DEFEND_OFFSET)
 
-		var c_atk: Card = preload("res://card.tscn").instantiate()
-		beaten_container.add_child(c_atk)
-		c_atk.setup(int(atk.get("value", 3)), String(atk.get("kind", "D")), true)
-		c_atk.interactable = false
-		c_atk.base_scale = calc_size(Vector2(0.75, 0.75))
-		c_atk.scale = c_atk.base_scale
-		c_atk.base_pos = Vector2(base_x, 0.0)
-		c_atk.position = c_atk.base_pos
-		c_atk.base_z_index = i * 2
-		c_atk.z_index = i * 2
+		if i < existing_pair_count:
+			var c_atk_exist := existing_nodes[i * 2] as Card
+			var c_def_exist := existing_nodes[i * 2 + 1] as Card
 
-		var c_def: Card = preload("res://card.tscn").instantiate()
-		beaten_container.add_child(c_def)
-		c_def.setup(int(def.get("value", 3)), String(def.get("kind", "D")), true)
-		c_def.interactable = false
-		c_def.base_scale = calc_size(Vector2(0.75, 0.75))
-		c_def.scale = c_def.base_scale
-		var def_target_pos := Vector2(base_x, 0.0) + calc_pos(PAIR_DEFEND_OFFSET)
-		c_def.base_pos = def_target_pos
-		c_def.base_z_index = i * 2 + 1
-		c_def.z_index = i * 2 + 1
+			if c_atk_exist.value != atk_v or c_atk_exist.kind != atk_k:
+				c_atk_exist.setup(atk_v, atk_k, true)
+			c_atk_exist.base_scale = target_scale
+			c_atk_exist.scale = target_scale
+			c_atk_exist.base_pos = atk_target_pos
+			c_atk_exist.position = atk_target_pos
+			c_atk_exist.base_z_index = i * 2
+			c_atk_exist.z_index = i * 2
 
-		# Lá bài chặn bay từ đúng vị trí của Người Chặn ra bàn và thu nhỏ dần
-		if i >= _prev_stack_count:
-			var delay := (i - _prev_stack_count) * 0.12
-			c_def.play_slam_animation(def_global, def_target_pos, delay)
+			if c_def_exist.value != def_v or c_def_exist.kind != def_k:
+				c_def_exist.setup(def_v, def_k, true)
+			c_def_exist.base_scale = target_scale
+			c_def_exist.base_pos = def_target_pos
+			c_def_exist.base_z_index = i * 2 + 1
+			c_def_exist.z_index = i * 2 + 1
+			if not c_def_exist.is_animating_slam:
+				c_def_exist.position = def_target_pos
+				c_def_exist.scale = target_scale
 		else:
-			c_def.position = def_target_pos
+			var c_atk: Card = preload("res://card.tscn").instantiate()
+			beaten_container.add_child(c_atk)
+			c_atk.setup(atk_v, atk_k, true)
+			c_atk.interactable = false
+			c_atk.base_scale = target_scale
+			c_atk.scale = c_atk.base_scale
+			c_atk.base_pos = atk_target_pos
+			c_atk.position = atk_target_pos
+			c_atk.base_z_index = i * 2
+			c_atk.z_index = i * 2
+
+			var c_def: Card = preload("res://card.tscn").instantiate()
+			beaten_container.add_child(c_def)
+			c_def.setup(def_v, def_k, true)
+			c_def.interactable = false
+			c_def.base_scale = target_scale
+			c_def.scale = c_def.base_scale
+			c_def.base_pos = def_target_pos
+			c_def.base_z_index = i * 2 + 1
+			c_def.z_index = i * 2 + 1
+
+			var delay := maxi(0, i - existing_pair_count) * 0.12
+			c_def.play_slam_animation(def_global, def_target_pos, delay)
 
 	_prev_stack_count = stack_data.size()
 
@@ -399,7 +458,10 @@ func _update_player_badges_and_buttons(pub: Dictionary) -> void:
 func _on_status_message(msg: String) -> void:
 	if status_label:
 		status_label.text = msg
-	print("[DIET] ", msg)
+
+	# Hoàn tác (Rollback) nếu nước đi Optimistic UI bị Host báo lỗi từ chối
+	if msg.begins_with("[!!]") and not _pending_predicted_cards.is_empty():
+		_rollback_predicted_cards()
 
 func update_active_seats_count(count: int) -> void:
 	var target_count := clampi(count, 3, 6)
@@ -414,6 +476,153 @@ func update_active_seats_count(count: int) -> void:
 			all_seat_nodes[i].visible = false
 	gm.active_players = active_players
 
+# ================= OPTIMISTIC UI (DỰ ĐOÁN PHẢN HỒI TỨC THÌ TRÊN CLIENT) =================
+func _build_current_round_value_map() -> Dictionary:
+	var rmap: Dictionary = {}
+	for d in gm.hit_queue:
+		if typeof(d) == TYPE_DICTIONARY:
+			var v := int(d.get("value", 0))
+			rmap[v] = true
+			rmap[DietEval.effective_val(v)] = true
+	for pair in gm.beaten_stack:
+		if typeof(pair) == TYPE_DICTIONARY:
+			var atk: Dictionary = pair.get("attack", {})
+			var def: Dictionary = pair.get("defend", {})
+			if not atk.is_empty():
+				var av := int(atk.get("value", 0))
+				rmap[av] = true
+				rmap[DietEval.effective_val(av)] = true
+			if not def.is_empty():
+				var dv := int(def.get("value", 0))
+				rmap[dv] = true
+				rmap[DietEval.effective_val(dv)] = true
+	return rmap
+
+func _can_predict_attack_or_throw_in(my_idx: int, chosen_list: Array[Card]) -> bool:
+	if my_idx == gm.defender_idx or chosen_list.is_empty():
+		return false
+	if gm.state != DietGameManager.State.WAITING_FIRST_ATTACK and gm.state != DietGameManager.State.FREE_ACTION:
+		return false
+
+	var rmap := _build_current_round_value_map()
+	if gm.state == DietGameManager.State.WAITING_FIRST_ATTACK or rmap.is_empty():
+		# Mở màn lượt đánh: chỉ người đánh đầu mới được ra bài và các lá phải cùng giá trị
+		if my_idx != gm.turn_starter_idx:
+			return false
+		var first_val := DietEval.effective_val(chosen_list[0].value)
+		for c in chosen_list:
+			if DietEval.effective_val(c.value) != first_val:
+				return false
+		return true
+	else:
+		# Gửi bài: tất cả lá được chọn phải có giá trị đã xuất hiện trên bàn
+		for c in chosen_list:
+			if not DietEval.can_hit(c, rmap):
+				return false
+		return true
+
+func _predict_local_attack(my_idx: int, chosen_list: Array[Card]) -> void:
+	if not _can_predict_attack_or_throw_in(my_idx, chosen_list):
+		return
+
+	_pending_predicted_cards.clear()
+	var sim_queue := gm.hit_queue.duplicate(true)
+	for c in chosen_list:
+		var c_dict := c.to_dict()
+		_pending_predicted_cards.append(c_dict)
+		if not gm.defender_chose_be:
+			sim_queue.append({
+				"value": c.value,
+				"kind": c.kind,
+				"from_player": my_idx
+			})
+
+	active_players[my_idx].remove_multiple_cards(chosen_list, gm.trump_kind)
+	active_players[my_idx].update_info_label("", false)
+	if gm.defender_chose_be and gm.defender_idx >= 0 and gm.defender_idx < active_players.size():
+		var def_p := active_players[gm.defender_idx]
+		def_p.sync_dummy_cards(def_p.my_cards.size() + chosen_list.size())
+	else:
+		_render_unbeaten_queue(sim_queue)
+
+# Dùng chung thuật toán ghép cặp tối ưu của Host để dự đoán Chặn bài chính xác
+func _predict_local_defend(my_idx: int, chosen_list: Array[Card]) -> void:
+	if my_idx != gm.defender_idx or chosen_list.is_empty() or gm.defender_chose_be:
+		return
+	if chosen_list.size() > gm.hit_queue.size():
+		return
+
+	var sorted_def := chosen_list.duplicate()
+	sorted_def.sort_custom(func(a, b):
+		var a_trump = (a.kind == gm.trump_kind)
+		var b_trump = (b.kind == gm.trump_kind)
+		if a_trump != b_trump:
+			return not a_trump
+		return DietEval.effective_val(a.value) < DietEval.effective_val(b.value)
+	)
+
+	var matched_queue_indices: Array[int] = []
+	var matched_pairs: Array[Dictionary] = []
+
+	for def_card in sorted_def:
+		var best_q_idx := -1
+		var best_atk_score := -1
+		for q_idx in range(gm.hit_queue.size()):
+			if matched_queue_indices.has(q_idx):
+				continue
+			var candidate_atk: Dictionary = gm.hit_queue[q_idx]
+			if DietEval.can_beat(def_card, candidate_atk, gm.trump_kind):
+				var atk_val := DietEval.effective_val(int(candidate_atk.get("value", 0)))
+				var is_atk_trump := (String(candidate_atk.get("kind", "")) == gm.trump_kind)
+				var score := (100 if is_atk_trump else 0) + atk_val
+				if score > best_atk_score:
+					best_atk_score = score
+					best_q_idx = q_idx
+		if best_q_idx == -1:
+			return
+
+		matched_queue_indices.append(best_q_idx)
+		matched_pairs.append({
+			"def_dict": def_card.to_dict(),
+			"atk_dict": gm.hit_queue[best_q_idx]
+		})
+
+	_pending_predicted_cards.clear()
+	for c in chosen_list:
+		_pending_predicted_cards.append(c.to_dict())
+
+	var sim_queue := gm.hit_queue.duplicate(true)
+	var remove_q := matched_queue_indices.duplicate()
+	remove_q.sort()
+	remove_q.reverse()
+	for q_idx in remove_q:
+		sim_queue.remove_at(q_idx)
+
+	var sim_stack := gm.beaten_stack.duplicate(true)
+	for item in matched_pairs:
+		sim_stack.append({
+			"attack": item.atk_dict,
+			"defend": item.def_dict
+		})
+
+	active_players[my_idx].remove_multiple_cards(chosen_list, gm.trump_kind)
+	active_players[my_idx].update_info_label("NGƯỜI CHẶN", false)
+	_render_unbeaten_queue(sim_queue)
+	_render_beaten_stack(sim_stack)
+
+func _rollback_predicted_cards() -> void:
+	var my_idx := gm.get_local_player_idx()
+	if my_idx >= 0 and my_idx < active_players.size():
+		var local_p := active_players[my_idx]
+		for d in _pending_predicted_cards:
+			var restored_card := Card.from_dict(d)
+			local_p.add_child(restored_card)
+			local_p.nhan_bai(restored_card)
+		local_p.show_bai(gm.trump_kind, false)
+	_pending_predicted_cards.clear()
+	_render_unbeaten_queue(gm.hit_queue)
+	_render_beaten_stack(gm.beaten_stack)
+
 # ================= SỰ KIỆN NÚT BẤM UI =================
 func _on_btn_danh_gui_pressed() -> void:
 	var my_idx := gm.get_local_player_idx()
@@ -423,7 +632,10 @@ func _on_btn_danh_gui_pressed() -> void:
 	if chosen_list.is_empty():
 		_on_status_message("[!!] Hãy click chọn ít nhất 1 lá bài trên tay để Đánh / Gửi!")
 		return
-	gm.client_attack_or_throw_in(chosen_list)
+	var card_dicts: Array = chosen_list.map(func(c): return c.to_dict())
+	if DietNetwork.is_online and not DietNetwork.is_host:
+		_predict_local_attack(my_idx, chosen_list)
+	gm.client_attack_or_throw_in(card_dicts)
 
 func _on_btn_chan_pressed() -> void:
 	var my_idx := gm.get_local_player_idx()
@@ -433,12 +645,30 @@ func _on_btn_chan_pressed() -> void:
 	if chosen_list.is_empty():
 		_on_status_message("[!!] Hãy click chọn 1 hoặc nhiều lá bài trên tay để Chặn các lá trong mục Chưa Diệt!")
 		return
-	gm.client_defend_multi(chosen_list)
+	var card_dicts: Array = chosen_list.map(func(c): return c.to_dict())
+	if DietNetwork.is_online and not DietNetwork.is_host:
+		_predict_local_defend(my_idx, chosen_list)
+	gm.client_defend_multi(card_dicts)
 
 func _on_btn_thoi_pressed() -> void:
+	if DietNetwork.is_online and not DietNetwork.is_host:
+		var my_idx := gm.get_local_player_idx()
+		if my_idx >= 0 and my_idx < active_players.size():
+			active_players[my_idx].has_said_thoi = true
+			active_players[my_idx].update_info_label("", false)
+		if btn_thoi:
+			btn_thoi.disabled = true
 	gm.client_thoi()
 
 func _on_btn_be_pressed() -> void:
+	if DietNetwork.is_online and not DietNetwork.is_host:
+		var my_idx := gm.get_local_player_idx()
+		if my_idx >= 0 and my_idx < active_players.size():
+			active_players[my_idx].update_info_label("NGƯỜI CHẶN", true)
+		if btn_be:
+			btn_be.disabled = true
+		if btn_chan:
+			btn_chan.disabled = true
 	gm.client_be()
 
 func _on_btn_back_pressed() -> void:
