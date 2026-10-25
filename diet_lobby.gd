@@ -66,7 +66,7 @@ func _build_lobby_ui() -> void:
 	add_child(top_left_box)
 
 	var btn_leave := Button.new()
-	btn_leave.text = "⬅ Rời Lobby"
+	btn_leave.text = "Rời Lobby"
 	btn_leave.add_theme_font_size_override("font_size", 32)
 	btn_leave.custom_minimum_size = Vector2(240, 84)
 	btn_leave.pressed.connect(_on_leave_pressed)
@@ -78,12 +78,12 @@ func _build_lobby_ui() -> void:
 	top_left_box.add_child(lobby_id_label)
 
 	var btn_copy := Button.new()
-	btn_copy.text = "📋 Copy ID"
+	btn_copy.text = "Copy ID"
 	btn_copy.add_theme_font_size_override("font_size", 32)
 	btn_copy.custom_minimum_size = Vector2(220, 84)
 	btn_copy.pressed.connect(func():
 		DisplayServer.clipboard_set(DietNetwork.lobby_id)
-		status_label.text = "✅ Đã sao chép Lobby ID (%s) vào Clipboard!" % DietNetwork.lobby_id
+		status_label.text = "Đã sao chép Lobby ID (%s) vào Clipboard!" % DietNetwork.lobby_id
 	)
 	top_left_box.add_child(btn_copy)
 
@@ -152,7 +152,7 @@ func _build_lobby_ui() -> void:
 
 func _refresh_lobby_ui() -> void:
 	if lobby_id_label:
-		lobby_id_label.text = "🔑 Lobby ID: %s" % DietNetwork.lobby_id
+		lobby_id_label.text = "Lobby ID: %s" % DietNetwork.lobby_id
 
 	var slots = DietNetwork.lobby_slots
 	var my_id := DietNetwork.my_peer_id
@@ -177,13 +177,13 @@ func _refresh_lobby_ui() -> void:
 			ui.name.text = p_name
 
 			if is_slot_host:
-				ui.state.text = "👑 Host"
+				ui.state.text = "Host"
 				ui.state.modulate = Color(1.0, 0.85, 0.25)
 			elif is_slot_ready:
-				ui.state.text = "✅ Sẵn sàng"
+				ui.state.text = "Sẵn sàng"
 				ui.state.modulate = Color(0.35, 1.0, 0.45)
 			else:
-				ui.state.text = "⏳ Chưa sẵn sàng"
+				ui.state.text = "Chưa sẵn sàng"
 				ui.state.modulate = Color(1.0, 0.55, 0.45)
 		else:
 			ui.avatar.visible = false
@@ -192,9 +192,9 @@ func _refresh_lobby_ui() -> void:
 			ui.state.modulate = Color(0.6, 0.65, 0.6)
 
 	if DietNetwork.is_host:
-		action_btn.text = "▶ START (%d/6)" % slots.size()
+		action_btn.text = "START (%d/6)" % slots.size()
 	else:
-		action_btn.text = "Hủy Sẵn Sàng" if my_ready else "✋ Sẵn Sàng"
+		action_btn.text = "Hủy Sẵn Sàng" if my_ready else "Sẵn Sàng"
 
 func _on_action_btn_pressed() -> void:
 	if DietNetwork.is_host:

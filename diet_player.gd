@@ -277,9 +277,9 @@ func update_info_label(role_tag: String = "", chose_be: bool = false) -> void:
 		return
 	var txt := "%s (%d lá)" % [player_name, my_cards.size()]
 	if is_finished:
-		txt = "%s - 🏅 Hạng %d" % [player_name, finish_rank]
+		txt = "%s - Hạng %d" % [player_name, finish_rank]
 	elif chose_be:
-		txt += "\n[📥 ĐÃ CHỌN BÊ - Chờ gửi bài]"
+		txt += "\n[ĐÃ CHỌN BÊ - Chờ gửi bài]"
 	elif not role_tag.is_empty():
 		txt += "\n[%s]" % role_tag
 	elif has_said_thoi:

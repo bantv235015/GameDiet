@@ -295,10 +295,10 @@ func _broadcast_lobby() -> void:
 func can_host_start_match() -> Dictionary:
 	var count := lobby_slots.size()
 	if count < MIN_ONLINE_PLAYERS:
-		return {"ok": false, "reason": "⚠️ Cần tối thiểu 3 người chơi trong phòng! (Hiện có %d/6)" % count}
+		return {"ok": false, "reason": "[!!] Cần tối thiểu 3 người chơi trong phòng! (Hiện có %d/6)" % count}
 	for slot in lobby_slots:
 		if not bool(slot.get("is_host", false)) and not bool(slot.get("ready", false)):
-			return {"ok": false, "reason": "⚠️ Người chơi '%s' chưa bấm Sẵn sàng!" % String(slot.get("name", ""))}
+			return {"ok": false, "reason": "[!!] Người chơi '%s' chưa bấm Sẵn sàng!" % String(slot.get("name", ""))}
 	return {"ok": true, "reason": ""}
 
 func request_start_match() -> void:

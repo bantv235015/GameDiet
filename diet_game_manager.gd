@@ -169,14 +169,14 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 		var first_val := DietEval.effective_val(chosen_cards[0].value)
 		for c in chosen_cards:
 			if DietEval.effective_val(c.value) != first_val:
-				_notify_to_player(player_idx, "⚠️ Lượt mở đầu chỉ được đánh nhiều lá nếu chúng CÙNG GIÁ TRỊ!")
+				_notify_to_player(player_idx, "[!!] Lượt mở đầu chỉ được đánh nhiều lá nếu chúng CÙNG GIÁ TRỊ!")
 				return false
 		state = State.FREE_ACTION
 	else:
 		# Luật đánh gửi (FREE_ACTION): Có thể gửi nhiều lá khác giá trị nhau, miễn là MỌI lá đều thỏa can_hit(map)
 		for c in chosen_cards:
 			if not DietEval.can_hit(c, round_value_map):
-				_notify_to_player(player_idx, "⚠️ Lá %s không có giá trị trùng với các lá trên bàn!" % DietEval.card_short_str(c.to_dict()))
+				_notify_to_player(player_idx, "[!!] Lá %s không có giá trị trùng với các lá trên bàn!" % DietEval.card_short_str(c.to_dict()))
 				return false
 
 	# Chuyển đổi sang Dictionary trước khi xóa khỏi tay người đánh
@@ -202,7 +202,7 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 			defender.my_cards.append(new_c)
 		defender.show_bai(trump_kind)
 
-		_notify_status("📥 %s gửi thẳng %s lên tay %s (đã chọn Bê)!" % [
+		_notify_status("%s gửi thẳng %s lên tay %s (đã chọn Bê)!" % [
 			p.player_name,
 			", ".join(card_names),
 			defender.player_name
@@ -217,7 +217,7 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 		for attacker in active_players:
 			attacker.has_said_thoi = false
 
-		_notify_status("⚔️ %s đánh/gửi [%s] cho %s!" % [
+		_notify_status("%s đánh/gửi [%s] cho %s!" % [
 			p.player_name,
 			", ".join(card_names),
 			defender.player_name
@@ -253,7 +253,7 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 		return false
 
 	if chosen_def_cards.size() > hit_queue.size():
-		_notify_to_player(player_idx, "⚠️ Bạn chọn %d lá chặn nhưng trên sàn chỉ có %d lá chưa diệt!" % [chosen_def_cards.size(), hit_queue.size()])
+		_notify_to_player(player_idx, "[!!] Bạn chọn %d lá chặn nhưng trên sàn chỉ có %d lá chưa diệt!" % [chosen_def_cards.size(), hit_queue.size()])
 		return false
 
 	# Sắp xếp các lá dùng để chặn từ yếu đến mạnh để tối ưu hóa việc ghép cặp
@@ -289,7 +289,7 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 
 		# Nếu có 1 lá được chọn mà không thể chặn được lá nào còn lại trên sàn -> Từ chối toàn bộ
 		if best_q_idx == -1:
-			_notify_to_player(player_idx, "⚠️ Lá %s không thể chặn được lá bài nào phù hợp trên sàn!" % DietEval.card_short_str(def_card.to_dict()))
+			_notify_to_player(player_idx, "[!!] Lá %s không thể chặn được lá bài nào phù hợp trên sàn!" % DietEval.card_short_str(def_card.to_dict()))
 			return false
 
 		matched_queue_indices.append(best_q_idx)
@@ -327,12 +327,12 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 		attacker.has_said_thoi = false
 		
 	if defender.my_cards.is_empty():
-		_notify_status("🛡️ %s đã đánh hết bài trên tay (%s)! Các người chơi khác có thể gửi thêm bài hoặc bấm 'Thôi'." % [
+		_notify_status("%s đã đánh hết bài trên tay (%s)! Các người chơi khác có thể gửi thêm bài hoặc bấm 'Thôi'." % [
 			defender.player_name,
 			" | ".join(log_pairs)
 		])
 	else:
-		_notify_status("🛡️ %s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
+		_notify_status("%s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
 	_broadcast_state()
 	_check_round_completion()
 	return true
@@ -348,7 +348,7 @@ func action_thoi(player_idx: int) -> bool:
 		return false
 
 	p.has_said_thoi = true
-	_notify_status("✋ %s chọn Thôi." % p.player_name)
+	_notify_status("%s chọn Thôi." % p.player_name)
 	_broadcast_state()
 	_check_round_completion()
 	return true
@@ -373,7 +373,7 @@ func action_be(player_idx: int) -> bool:
 		if i != defender_idx:
 			active_players[i].has_said_thoi = false
 
-	_notify_status("📥 %s đã chọn BÊ! Những người chơi khác hãy gửi thêm bài hoặc bấm 'Thôi' để kết thúc lượt." % active_players[defender_idx].player_name)
+	_notify_status("%s đã chọn BÊ! Những người chơi khác hãy gửi thêm bài hoặc bấm 'Thôi' để kết thúc lượt." % active_players[defender_idx].player_name)
 	_broadcast_state()
 	_check_round_completion()
 	return true
@@ -486,7 +486,7 @@ func _update_winners() -> void:
 			p.is_finished = true
 			win_order.append(idx)
 			p.finish_rank = win_order.size()
-			_notify_status("🎉 %s đã hết bài và về đích ở Hạng %d!" % [p.player_name, p.finish_rank])
+			_notify_status("%s đã hết bài và về đích ở Hạng %d!" % [p.player_name, p.finish_rank])
 
 func _check_game_over() -> bool:
 	var remaining_indices: Array[int] = []
@@ -504,7 +504,7 @@ func _check_game_over() -> bool:
 		for idx in win_order:
 			rank_names.append(active_players[idx].player_name)
 
-		var summary := "🏁 KẾT THÚC! Thứ tự thắng: %s | 💀 Người thua: %s" % [
+		var summary := "KẾT THÚC! Thứ tự thắng: %s | Người thua: %s" % [
 			", ".join(rank_names),
 			loser_name
 		]

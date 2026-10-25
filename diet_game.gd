@@ -372,9 +372,9 @@ func _update_player_badges_and_buttons(pub: Dictionary) -> void:
 	for i in range(active_players.size()):
 		var role := ""
 		if i == defender:
-			role = "🛡️ NGƯỜI CHẶN"
+			role = "NGƯỜI CHẶN"
 		elif i == starter and cur_state == DietGameManager.State.WAITING_FIRST_ATTACK:
-			role = "⚔️ MỞ LƯỢT"
+			role = "NGƯỜI ĐÁNH ĐẦU"
 		active_players[i].update_info_label(role, (i == defender and chose_be))
 		active_players[i].modulate = Color(1.2, 1.15, 0.75) if i == defender else Color(1, 1, 1)
 
@@ -421,7 +421,7 @@ func _on_btn_danh_gui_pressed() -> void:
 		return
 	var chosen_list := active_players[my_idx].get_chosen_cards()
 	if chosen_list.is_empty():
-		_on_status_message("⚠️ Hãy click chọn ít nhất 1 lá bài trên tay để Đánh / Gửi!")
+		_on_status_message("[!!] Hãy click chọn ít nhất 1 lá bài trên tay để Đánh / Gửi!")
 		return
 	gm.client_attack_or_throw_in(chosen_list)
 
@@ -431,7 +431,7 @@ func _on_btn_chan_pressed() -> void:
 		return
 	var chosen_list := active_players[my_idx].get_chosen_cards()
 	if chosen_list.is_empty():
-		_on_status_message("⚠️ Hãy click chọn 1 hoặc nhiều lá bài trên tay để Chặn các lá trong mục Chưa Diệt!")
+		_on_status_message("[!!] Hãy click chọn 1 hoặc nhiều lá bài trên tay để Chặn các lá trong mục Chưa Diệt!")
 		return
 	gm.client_defend_multi(chosen_list)
 

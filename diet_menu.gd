@@ -237,7 +237,7 @@ func _refresh_profile_display() -> void:
 	if avatar_btn:
 		avatar_btn.texture_normal = UserProfile.get_avatar_texture(UserProfile.avatar_path)
 	if name_btn:
-		name_btn.text = "✏️ " + UserProfile.player_name
+		name_btn.text = UserProfile.player_name
 	if name_edit:
 		name_edit.text = UserProfile.player_name
 
@@ -284,13 +284,13 @@ func _on_btn_host_pressed() -> void:
 func _on_btn_join_pressed() -> void:
 	var lobby_code := ip_input.text.strip_edges() if ip_input else ""
 	if lobby_code.is_empty():
-		status.text = "⚠️ Vui lòng nhập Lobby ID (6 ký tự) từ chủ phòng!"
+		status.text = "[!!] Vui lòng nhập Lobby ID (6 ký tự) từ chủ phòng!"
 		return
 	var err := DietNetwork.join_by_lobby_id(lobby_code)
 	if err != OK:
 		status.text = "Lỗi khởi tạo P2P: %d" % err
 		return
-	status.text = "🔄 Đang kết nối P2P tới phòng [%s]..." % lobby_code.to_upper()
+	status.text = "Đang gia nhập phòng [%s]..." % lobby_code.to_upper()
 	if not DietNetwork.lobby_updated.is_connected(_on_connected):
 		DietNetwork.lobby_updated.connect(_on_connected, CONNECT_ONE_SHOT)
 
@@ -298,4 +298,4 @@ func _on_connected() -> void:
 	get_tree().change_scene_to_file("res://diet_lobby.tscn")
 
 func _on_failed() -> void:
-	status.text = "❌ Không tìm thấy Lobby với ID này!"
+	status.text = "Không tìm thấy Lobby với ID này!"
