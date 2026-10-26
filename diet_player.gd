@@ -162,10 +162,10 @@ func sap_xep(trump_kind: String = "") -> void:
 	)
 
 func get_base_pos() -> Vector2:
-	var size = 100
+	var size = 80
 	var raw_pos := Vector2.ZERO
 	if (seat_pos == SeatPos.BOTTOM): 
-		raw_pos = Vector2(0, (-2.5) * size)
+		raw_pos = Vector2(0, (-3.5) * size)
 	elif (seat_pos == SeatPos.RIGHT): 
 		raw_pos = Vector2((-1) * size, 0)
 	elif (seat_pos == SeatPos.TOP_RIGHT): 

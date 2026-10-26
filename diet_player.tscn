@@ -28,7 +28,7 @@ script = ExtResource("1_gblwv")
 texture = ExtResource("2_jgegv")
 
 [node name="NameLabel" type="Label" parent="." unique_id=1915948126]
-custom_maximum_size = Vector2(300, 200)
+custom_maximum_size = Vector2(300, 100)
 offset_left = -282.0
 offset_top = -30.0
 offset_right = -85.0

@@ -115,7 +115,7 @@ func _build_lobby_ui() -> void:
 	id_box.add_child(id_hbox)
 
 	var id_title := Label.new()
-	id_title.text = "🌐 LOBBY\n    ID:"
+	id_title.text = "⌂ LOBBY\n    ID:"
 	id_title.add_theme_font_size_override("font_size", 18)
 	id_title.add_theme_color_override("font_color", Color("#34d399"))
 	id_hbox.add_child(id_title)
@@ -126,7 +126,7 @@ func _build_lobby_ui() -> void:
 	id_hbox.add_child(lobby_id_label)
 
 	var btn_copy := Button.new()
-	btn_copy.text = "📋 COPY ID"
+	btn_copy.text = "⧉ COPY ID"
 	btn_copy.custom_minimum_size = Vector2(150, 56)
 	btn_copy.add_theme_font_size_override("font_size", 20)
 	btn_copy.add_theme_color_override("font_color", Color("#6ee7b7"))
@@ -232,7 +232,7 @@ func _build_lobby_ui() -> void:
 		av_frame.add_child(avatar_rect)
 
 		var empty_icon := Label.new()
-		empty_icon.text = "👤+"
+		empty_icon.text = "♙"
 		empty_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		empty_icon.custom_minimum_size = Vector2(100, 100)
@@ -343,7 +343,7 @@ func _refresh_lobby_ui() -> void:
 			ui.sub.visible = false
 
 			if is_slot_host:
-				ui.state.text = "👑 HOST • CHỦ PHÒNG"
+				ui.state.text = "♛ HOST • CHỦ PHÒNG"
 				ui.state.add_theme_color_override("font_color", Color("#fde047"))
 				var b_sb := _make_box(Color("#1f1a08"), Color("#eab308"), 2, 3)
 				b_sb.content_margin_left = 18; b_sb.content_margin_right = 18; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6
@@ -355,7 +355,7 @@ func _refresh_lobby_ui() -> void:
 				b_sb.content_margin_left = 18; b_sb.content_margin_right = 18; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6
 				ui.state_badge.add_theme_stylebox_override("panel", b_sb)
 			else:
-				ui.state.text = "⏳ CHƯA SẴN SÀNG"
+				ui.state.text = "X CHƯA SẴN SÀNG"
 				ui.state.add_theme_color_override("font_color", Color("#fb7185"))
 				var b_sb := _make_box(Color("#2b0b14"), Color("#f43f5e"), 2, 3)
 				b_sb.content_margin_left = 18; b_sb.content_margin_right = 18; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6

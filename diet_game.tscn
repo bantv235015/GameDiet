@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://maa58tvk4agt" path="res://diet_game_manager.gd" id="2_fe5ph"]
 [ext_resource type="Texture2D" uid="uid://dpeadbihgl1ns" path="res://sprite/menuBG.png" id="3_46783"]
 [ext_resource type="Texture2D" uid="uid://b8i5j7ctps53a" path="res://cards/3_A.png" id="3_jg50u"]
-[ext_resource type="Texture2D" uid="uid://vwmwv5v1i1mt" path="res://cards/black_back_card.png" id="4_0objn"]
+[ext_resource type="Texture2D" uid="uid://ch1kvxxa8xof8" path="res://cards/many_black_back_card.png" id="4_jg50u"]
 [ext_resource type="Texture2D" uid="uid://bpsg3oe1p6vbf" path="res://sprite/btn.png" id="4_rhdkn"]
 [ext_resource type="Texture2D" uid="uid://l24jte7ii4nm" path="res://sprite/back_btn.png" id="5_rhdkn"]
 
@@ -129,6 +129,7 @@ texture = ExtResource("3_46783")
 position = Vector2(759, 337)
 
 [node name="DeckInfoLabel" type="Label" parent="DeckZone" unique_id=616343034]
+visible = false
 offset_left = 8.0
 offset_top = 59.0
 offset_right = 145.0
@@ -142,7 +143,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="TrumpCardSprite" type="Sprite2D" parent="DeckZone" unique_id=558744162]
 y_sort_enabled = true
-position = Vector2(-112.75, 67.11273)
+position = Vector2(212.25, 117.11273)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("3_jg50u")
 
@@ -156,12 +157,14 @@ metadata/_edit_use_anchors_ = true
 
 [node name="DeckStackSprite" type="Sprite2D" parent="DeckZone" unique_id=621638437]
 z_index = 1
-position = Vector2(-66.75, 67.11273)
-rotation = 0.17453292
+position = Vector2(270, 130)
+rotation = 0.34906584
 scale = Vector2(1.8, 1.8)
-texture = ExtResource("4_0objn")
+texture = ExtResource("4_jg50u")
 
 [node name="DeckCountLabel" type="Label" parent="DeckZone/DeckStackSprite" unique_id=480465954]
+anchors_preset = -1
+anchor_left = 0.07779217
 offset_left = -60.0
 offset_top = -30.0
 offset_right = 60.0
