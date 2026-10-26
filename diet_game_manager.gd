@@ -232,6 +232,8 @@ func action_attack_or_throw_in(player_idx: int, card_indices: Array) -> bool:
 		])
 
 	_broadcast_state()
+	if _check_defender_hand_status():
+		return true
 	_check_round_completion()
 	return true
 
@@ -332,6 +334,8 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 	else:
 		_notify_status("%s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
 	_broadcast_state()
+	if _check_defender_hand_status():
+		return true
 	_check_round_completion()
 	return true
 
@@ -524,6 +528,49 @@ func _next_active_player_from(idx: int) -> int:
 			return candidate
 	return idx
 
+# Kiểm tra khi người chặn hết sạch bài trên tay trong lúc lượt đấu đang diễn ra
+func _check_defender_hand_status() -> bool:
+	if state != State.FREE_ACTION or defender_chose_be:
+		return false
+
+	var defender := active_players[defender_idx]
+	if not defender.my_cards.is_empty():
+		return false
+
+	# TRƯỜNG HỢP 1: Vẫn còn bài chưa chặn trên bàn (hit_queue không rỗng)
+	if not hit_queue.is_empty():
+		if not deck.is_empty():
+			# Còn bài bốc -> Bốc tiếp lên tay (tối đa INITIAL_HAND_SIZE = 6 lá) để chặn tiếp
+			var drawn_count := 0
+			while defender.my_cards.size() < INITIAL_HAND_SIZE and not deck.is_empty():
+				var d: Dictionary = deck.pop_back()
+				var c: Card = preload("res://card.tscn").instantiate()
+				defender.add_child(c)
+				c.setup(int(d.value), String(d.kind), defender.is_local)
+				defender.my_cards.append(c)
+				drawn_count += 1
+
+			defender.show_bai(trump_kind)
+			defender_max_take_capacity = defender.my_cards.size()
+			_notify_status("%s đã hết bài trên tay và bốc thêm %d lá để tiếp tục chặn!" % [
+				defender.player_name,
+				drawn_count
+			])
+			_broadcast_state()
+			return true
+		else:
+			# Đã hết bài bốc trong nọc -> Người chặn thắng luôn!
+			_update_winners()
+			_resolve_round_end(false)
+			return true
+
+	# TRƯỜNG HỢP 2: Đã chặn hết bài trên bàn (hit_queue rỗng) VÀ nọc cũng đã hết bài bốc
+	if deck.is_empty():
+		_update_winners()
+		_resolve_round_end(false)
+		return true
+
+	return false
 # ================= XỬ LÝ AI CỦA BOT =================
 func _process_bots() -> void:
 	if state == State.WAITING_FIRST_ATTACK:

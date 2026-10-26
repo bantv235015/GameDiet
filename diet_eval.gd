@@ -27,10 +27,10 @@ static func can_hit(hit, round_value_map: Dictionary) -> bool:
 
 static func kind_symbol(k: String) -> String:
 	match k:
-		'A': return "Cơ"
-		'B': return "Rô"
-		'C': return "Tép"
-		'D': return "Bích"
+		'A': return '♥'
+		'B': return '♦'
+		'C': return '♣'
+		'D': return '♠'
 	return "?"
 
 static func card_short_str(d: Dictionary) -> String:
@@ -49,4 +49,4 @@ static func card_short_str(d: Dictionary) -> String:
 		'B': k_sym = "Rô"
 		'C': k_sym = "Tép"
 		'D': k_sym = "Bích"
-	return v_str + k_sym
+	return v_str + " " + k_sym

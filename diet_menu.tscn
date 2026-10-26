@@ -1,8 +1,89 @@
 [gd_scene format=3 uid="uid://cet5suvcut2ec"]
 
 [ext_resource type="Script" uid="uid://b1h0q1ru2ueag" path="res://diet_menu.gd" id="1_vtj6r"]
-[ext_resource type="FontFile" uid="uid://d11w4gdbww7de" path="res://font/m6x11plus.ttf" id="2_0d1h1"]
+[ext_resource type="FontFile" uid="uid://b42g221qgrt1y" path="res://font/m6x11plus.ttf" id="2_0d1h1"]
 [ext_resource type="Texture2D" uid="uid://c0fai7kdrw8or" path="res://sprite/menuBG2.png" id="2_tcekj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1trb0"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+bg_color = Color(0.08235294, 0.039215688, 0.14901961, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.4509804)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_57xp3"]
+bg_color = Color(0.12941177, 0.0627451, 0.22745098, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65882355, 0.33333334, 0.96862745, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.65882355, 0.33333334, 0.96862745, 0.34901962)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_67nk8"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05882353, 0.02745098, 0.10980392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23137255, 0.11372549, 0.36862746, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cf2rs"]
+bg_color = Color(0.08627451, 0.043137256, 0.16078432, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5764706, 0.2, 0.91764706, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8apw1"]
+content_margin_left = 26.0
+content_margin_top = 14.0
+content_margin_right = 26.0
+content_margin_bottom = 14.0
+bg_color = Color(0.42745098, 0.15686275, 0.8509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.654902, 0.54509807, 0.98039216, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ep5pj"]
+bg_color = Color(0.4862745, 0.22745098, 0.92941177, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8666667, 0.8392157, 0.99607843, 1)
+shadow_color = Color(0.54901963, 0.2509804, 0.9490196, 0.54901963)
+shadow_size = 12
 
 [node name="DietMenu" type="Control" unique_id=555233918]
 layout_mode = 3
@@ -13,6 +94,14 @@ script = ExtResource("1_vtj6r")
 position = Vector2(956.0002, 540)
 scale = Vector2(2.4424553, 2.4646118)
 texture = ExtResource("2_tcekj")
+
+[node name="BgColor" type="ColorRect" parent="." unique_id=645046378]
+modulate = Color(0.54901963, 0.12156863, 0.32156864, 0.34901962)
+layout_mode = 1
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.11764706, 0.023529412, 0.078431375, 1)
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=226104999]
 custom_maximum_size = Vector2(1000, -1)
@@ -28,17 +117,24 @@ grow_vertical = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1066004067]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_constants/separation = 20
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=597966744]
 layout_mode = 2
-theme_override_constants/margin_bottom = 150
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_bottom = 70
 
 [node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer" unique_id=1834497338]
 layout_mode = 2
 size_flags_vertical = 6
-theme_override_colors/font_color = Color(0.68235296, 0.68235296, 0.827451, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.9019608, 0.09803922, 0.32156864, 1)
+theme_override_colors/font_outline_color = Color(1, 0.16470589, 0.42745098, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 4
+theme_override_constants/shadow_outline_size = 12
 theme_override_fonts/font = ExtResource("2_0d1h1")
 theme_override_font_sizes/font_size = 300
 text = "Diệt Đê"
@@ -47,21 +143,23 @@ horizontal_alignment = 1
 [node name="BtnOffline" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1278253702]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
-theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
-theme_override_colors/font_hover_color = Color(0.7968806, 0.5253383, 0.9227442, 1)
+theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
 theme_override_fonts/font = ExtResource("2_0d1h1")
 theme_override_font_sizes/font_size = 80
+theme_override_styles/normal = SubResource("StyleBoxFlat_1trb0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_57xp3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_57xp3")
 text = "Chơi với máy"
 
 [node name="BtnHost" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1225273476]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
-theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
-theme_override_colors/font_hover_color = Color(0.79607844, 0.5254902, 0.92156863, 1)
+theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
 theme_override_fonts/font = ExtResource("2_0d1h1")
 theme_override_font_sizes/font_size = 80
+theme_override_styles/normal = SubResource("StyleBoxFlat_1trb0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_57xp3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_57xp3")
 text = "Tạo phòng chơi"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=419620936]
@@ -71,8 +169,12 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
+theme_override_colors/font_placeholder_color = Color(0.49411765, 0.41960785, 0.56078434, 1)
 theme_override_fonts/font = ExtResource("2_0d1h1")
 theme_override_font_sizes/font_size = 80
+theme_override_styles/normal = SubResource("StyleBoxFlat_67nk8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_cf2rs")
 placeholder_text = "Nhập ID phòng"
 alignment = 1
 
@@ -81,11 +183,12 @@ propagate_maximum_size = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.7176471, 0.36862746, 0.87058824, 1)
-theme_override_colors/font_pressed_color = Color(0.8392157, 0.15686275, 0.5882353, 1)
-theme_override_colors/font_hover_color = Color(0.79607844, 0.5254902, 0.92156863, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_0d1h1")
 theme_override_font_sizes/font_size = 80
+theme_override_styles/normal = SubResource("StyleBoxFlat_8apw1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ep5pj")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ep5pj")
 text = "Tham gia
 "
 

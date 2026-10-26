@@ -17,6 +17,9 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 ]
 @onready var deck_zone: Node2D = $DeckZone
 @onready var deck_info_label: Label = $DeckZone/DeckInfoLabel
+@onready var trump_card_sprite: Sprite2D = $DeckZone/TrumpCardSprite if has_node("DeckZone/TrumpCardSprite") else null
+@onready var deck_stack_sprite: Sprite2D = $DeckZone/DeckStackSprite if has_node("DeckZone/DeckStackSprite") else null
+@onready var deck_count_label: Label = $DeckZone/DeckStackSprite/DeckCountLabel if has_node("DeckZone/DeckStackSprite/DeckCountLabel") else null
 @onready var unbeaten_zone: Node2D = $UnbeatenZone
 @onready var unbeaten_container: Node2D = $UnbeatenZone/CardsContainer
 @onready var unbeaten_title: Label = $UnbeatenZone/TitleLabel2 if has_node("UnbeatenZone/TitleLabel2") else null
@@ -113,9 +116,11 @@ func _resize_all_scene_nodes() -> void:
 	_resize_single_node(color_rect)
 	_resize_single_node(menu_bg, true)
 
-	# 2. Các vùng bài trên bàn (Giữ scale = 1 cho Node2D cha để không làm méo lá bài khi xoay, chỉ scale vị trí và nhãn chữ)
+# 2. Các vùng bài trên bàn
 	_resize_single_node(deck_zone, false)
 	_resize_single_node(deck_info_label)
+	_resize_single_node(trump_card_sprite, true)
+	_resize_single_node(deck_stack_sprite, true)
 
 	_resize_single_node(unbeaten_zone, false)
 	_resize_single_node(unbeaten_container, false)
@@ -412,13 +417,40 @@ func _render_deck_and_discard(pub: Dictionary) -> void:
 	var t_kind := String(pub.get("trump_kind", ""))
 	var t_card: Dictionary = pub.get("trump_card", {})
 
+	# 1. Cập nhật nhãn thông tin Nước Chủ
 	if deck_info_label:
 		var t_str := DietEval.card_short_str(t_card) if not t_card.is_empty() else "?"
-		deck_info_label.text = "Chủ: %s (Lá đáy: %s)\nBài bốc còn: %d lá" % [
-			DietEval.kind_symbol(t_kind),
+		deck_info_label.text = "NƯỚC CHỦ: %s (LÁ ĐÁY: %s)\nBÀI BỐC CÒN: %d LÁ" % [
+			DietEval.kind_symbol(t_kind).to_upper(),
 			t_str,
 			deck_count
 		]
+		if (t_kind == 'A' || t_kind == 'B'): deck_info_label.add_theme_color_override("font_color", Color(1.0, 0.0, 0.0, 1.0))
+		else: deck_info_label.add_theme_color_override("font_color" ,Color(0.0, 0.519, 0.0, 1.0))
+
+	# 2. Cập nhật lá bài ngửa ở dưới cùng (TrumpCardSprite)
+	if trump_card_sprite:
+		if deck_count > 0 and not t_card.is_empty():
+			trump_card_sprite.visible = true
+			var tv := int(t_card.get("value", 3))
+			var tk := String(t_card.get("kind", "D"))
+			var tex_path := "res://cards/%d_%s.png" % [tv, tk]
+			var tex := Card._get_cached_tex(tex_path)
+			if tex == null:
+				tex = Card._get_cached_tex("res://%d_%s.png" % [tv, tk])
+			if tex:
+				trump_card_sprite.texture = tex
+		else:
+			# Khi đã bốc hết sạch bài (deck_count == 0) -> Ẩn lá bài đáy
+			trump_card_sprite.visible = false
+
+	# 3. Cập nhật chồng bài úp (un_face_card.png) và con số ở giữa
+	if deck_stack_sprite:
+		# Hiện chồng bài úp khi còn từ 2 lá trở lên (nếu muốn còn 1 lá vẫn hiện chồng bài thì đổi > 1 thành > 0)
+		deck_stack_sprite.visible = (deck_count > 1)
+		if deck_count_label:
+			deck_count_label.text = str(deck_count)
+
 	if discard_label:
 		discard_label.text = "Bài bỏ (Discard): %d lá" % discard_count
 
@@ -433,7 +465,7 @@ func _update_player_badges_and_buttons(pub: Dictionary) -> void:
 		if i == defender:
 			role = "NGƯỜI CHẶN"
 		elif i == starter and cur_state == DietGameManager.State.WAITING_FIRST_ATTACK:
-			role = "NGƯỜI ĐÁNH ĐẦU"
+			role = "NGƯỜI ĐÁNH"
 		active_players[i].update_info_label(role, (i == defender and chose_be))
 		active_players[i].modulate = Color(1.2, 1.15, 0.75) if i == defender else Color(1, 1, 1)
 
@@ -506,7 +538,7 @@ func _can_predict_attack_or_throw_in(my_idx: int, chosen_list: Array[Card]) -> b
 
 	var rmap := _build_current_round_value_map()
 	if gm.state == DietGameManager.State.WAITING_FIRST_ATTACK or rmap.is_empty():
-		# Mở màn lượt đánh: chỉ người đánh đầu mới được ra bài và các lá phải cùng giá trị
+		# Mở màn lượt đánh: chỉ người đánh mới được ra bài và các lá phải cùng giá trị
 		if my_idx != gm.turn_starter_idx:
 			return false
 		var first_val := DietEval.effective_val(chosen_list[0].value)

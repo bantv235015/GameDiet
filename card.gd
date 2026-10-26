@@ -12,7 +12,7 @@ signal drag_ended(card: Card)
 const OLD_SIZE := Vector2(1920.0, 1080.0)
 
 const CARD_FOLDER_PATH := "res://cards/"
-const CARD_BACK_PATH := "res://cards/red_back_card.png"
+const CARD_BACK_PATH := "res://cards/black_back_card.png"
 const LIFT_Y := -24.0
 const HOVER_LIFT_Y := -10.0
 const DRAG_THRESHOLD := 18.0
@@ -244,9 +244,11 @@ func _refresh_visual() -> void:
 	if not is_face_up:
 		var back_tex := _get_cached_tex(CARD_BACK_PATH)
 		if back_tex == null:
-			back_tex = _get_cached_tex("res://red_back_card.png")
+			back_tex = _get_cached_tex("res://black_back_card.png")
 		if back_tex:
 			sprite.texture = back_tex
+		$Panel.scale = Vector2(0.8, 0.8)
+		$Sprite2D.position = 0.8 * Vector2(71, 94)
 		return
 
 	var texture_path := "%s%d_%s.png" % [CARD_FOLDER_PATH, value, kind]

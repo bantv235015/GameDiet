@@ -4,6 +4,22 @@
 [ext_resource type="Texture2D" uid="uid://duuwk6lf4j7k" path="res://icon.svg" id="2_jgegv"]
 [ext_resource type="Texture2D" uid="uid://cbtsr5404wdwq" path="res://cards/tra_chanh.png" id="3_sphcm"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tcekj"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.02745098, 0.12156863, 0.09019608, 0.8509804)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14117648, 0.32941177, 0.24313726, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="DietPlayer" type="Node2D" unique_id=795611862]
 visibility_layer = 4
 script = ExtResource("1_gblwv")
@@ -12,14 +28,21 @@ script = ExtResource("1_gblwv")
 texture = ExtResource("2_jgegv")
 
 [node name="NameLabel" type="Label" parent="." unique_id=1915948126]
+custom_maximum_size = Vector2(300, 200)
 offset_left = -282.0
 offset_top = -30.0
 offset_right = -85.0
 offset_bottom = 21.0
+theme_override_colors/font_color = Color(0.99215686, 0.8784314, 0.2784314, 1)
+theme_override_colors/font_outline_color = Color(0.019607844, 0.078431375, 0.05490196, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxFlat_tcekj")
 text = "AAAAAAAAA"
+horizontal_alignment = 1
 
 [node name="TraChanh" type="Sprite2D" parent="." unique_id=80795831]
+visible = false
 position = Vector2(125, 15)
 scale = Vector2(1.29, 1.84)
 texture = ExtResource("3_sphcm")

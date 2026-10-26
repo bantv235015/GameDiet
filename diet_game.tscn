@@ -4,48 +4,112 @@
 [ext_resource type="Script" uid="uid://cpusf3ond0m31" path="res://diet_game.gd" id="1_fe5ph"]
 [ext_resource type="Script" uid="uid://maa58tvk4agt" path="res://diet_game_manager.gd" id="2_fe5ph"]
 [ext_resource type="Texture2D" uid="uid://dpeadbihgl1ns" path="res://sprite/menuBG.png" id="3_46783"]
+[ext_resource type="Texture2D" uid="uid://b8i5j7ctps53a" path="res://cards/3_A.png" id="3_jg50u"]
+[ext_resource type="Texture2D" uid="uid://vwmwv5v1i1mt" path="res://cards/black_back_card.png" id="4_0objn"]
 [ext_resource type="Texture2D" uid="uid://bpsg3oe1p6vbf" path="res://sprite/btn.png" id="4_rhdkn"]
 [ext_resource type="Texture2D" uid="uid://l24jte7ii4nm" path="res://sprite/back_btn.png" id="5_rhdkn"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_46783"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lfdh7"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.023529412, 0.09019608, 0.06666667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.14117648, 0.32941177, 0.24313726, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.54901963)
+shadow_size = 10
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lfdh7"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0objn"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2q3gv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jg50u"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.015686275, 0.07058824, 0.050980393, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.105882354, 0.3019608, 0.21960784, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rhdkn"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rjlel"]
+bg_color = Color(0.16862746, 0.7137255, 0.4509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.40784314, 0.24705882, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f4wt1"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q5obu"]
+bg_color = Color(0.20392157, 0.827451, 0.6, 1)
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.5019608, 0.23921569, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hbd6n"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1i5pp"]
+bg_color = Color(0.07450981, 0.21960784, 0.14901961, 1)
+border_color = Color(0.043137256, 0.14117648, 0.09411765, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0objn"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e484p"]
+bg_color = Color(0.7607843, 0.7882353, 0.8, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.39215687, 0.45490196, 0.54509807, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dq7ea"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpac0"]
+bg_color = Color(0.8862745, 0.9098039, 0.9411765, 1)
+border_width_bottom = 6
+border_color = Color(0.2784314, 0.33333334, 0.4117647, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5x1wa"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pjytt"]
+bg_color = Color(0.2, 0.25490198, 0.33333334, 1)
+border_color = Color(0.11764706, 0.16078432, 0.23137255, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jg50u"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b4rk6"]
+bg_color = Color(0.91764706, 0.7019608, 0.03137255, 1)
+border_width_bottom = 6
+border_color = Color(0.6313726, 0.38431373, 0.02745098, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dh1hb"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6lcat"]
+bg_color = Color(0.98039216, 0.8, 0.08235294, 1)
+border_width_bottom = 6
+border_color = Color(0.52156866, 0.3019608, 0.05490196, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s8w7p"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tqpvr"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhdkn"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 15
-border_width_top = 15
-border_width_right = 15
-border_width_bottom = 15
-border_color = Color(0.2702219, 0.27022195, 0.27022174, 1)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0l83d"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f8bq8"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xkut2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ut1v0"]
+bg_color = Color(0.25882354, 0.2, 0.06666667, 1)
+border_color = Color(0.16078432, 0.1254902, 0.039215688, 1)
 
 [node name="DietGame" type="Node2D" unique_id=1661435808]
 script = ExtResource("1_fe5ph")
@@ -53,9 +117,10 @@ script = ExtResource("1_fe5ph")
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1289521886]
 offset_right = 1929.0
 offset_bottom = 1090.0
-color = Color(0.40705615, 0.40705618, 0.40705615, 1)
+color = Color(0.023529412, 0.12941177, 0.09411765, 1)
 
 [node name="MenuBg" type="Sprite2D" parent="." unique_id=899845419]
+modulate = Color(1, 1, 1, 0.19607843)
 position = Vector2(966.37494, 544.25)
 scale = Vector2(2.5477889, 2.6185448)
 texture = ExtResource("3_46783")
@@ -68,8 +133,50 @@ offset_left = 8.0
 offset_top = 59.0
 offset_right = 145.0
 offset_bottom = 127.0
-theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
+theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
 theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_lfdh7")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="TrumpCardSprite" type="Sprite2D" parent="DeckZone" unique_id=558744162]
+y_sort_enabled = true
+position = Vector2(-112.75, 67.11273)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_jg50u")
+
+[node name="Panel" type="Panel" parent="DeckZone/TrumpCardSprite" unique_id=824514166]
+offset_left = -35.0
+offset_top = -47.0
+offset_right = 36.0
+offset_bottom = 48.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_0objn")
+metadata/_edit_use_anchors_ = true
+
+[node name="DeckStackSprite" type="Sprite2D" parent="DeckZone" unique_id=621638437]
+z_index = 1
+position = Vector2(-66.75, 67.11273)
+rotation = 0.17453292
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("4_0objn")
+
+[node name="DeckCountLabel" type="Label" parent="DeckZone/DeckStackSprite" unique_id=480465954]
+offset_left = -60.0
+offset_top = -30.0
+offset_right = 60.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.09803922, 0.09019608, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 38
+text = "52"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
 
 [node name="UnbeatenZone" type="Node2D" parent="." unique_id=1621557629]
 position = Vector2(677, 519)
@@ -78,12 +185,14 @@ position = Vector2(677, 519)
 position = Vector2(36, 31)
 
 [node name="TitleLabel2" type="Label" parent="UnbeatenZone" unique_id=931210520]
+visible = false
 offset_left = 393.0
 offset_top = 133.0
 offset_right = 508.0
 offset_bottom = 188.0
-theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
+theme_override_colors/font_color = Color(0.43137255, 0.90588236, 0.7176471, 1)
 theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_jg50u")
 
 [node name="BeatenZone" type="Node2D" parent="." unique_id=1243806195]
 position = Vector2(1312, 599)
@@ -92,23 +201,27 @@ position = Vector2(1312, 599)
 position = Vector2(49, 41)
 
 [node name="TitleLabel2" type="Label" parent="BeatenZone" unique_id=506031207]
+visible = false
 offset_left = 28.0
 offset_top = 767.0
 offset_right = 140.0
 offset_bottom = 826.0
-theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
+theme_override_colors/font_color = Color(0.43137255, 0.90588236, 0.7176471, 1)
 theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_jg50u")
 
 [node name="DiscardPile" type="Node2D" parent="." unique_id=1483992735]
 position = Vector2(-4, -4)
 
 [node name="DiscardLabel" type="Label" parent="DiscardPile" unique_id=1098819185]
+visible = false
 offset_left = 2067.0
 offset_top = 71.0
 offset_right = 2201.0
 offset_bottom = 135.0
-theme_override_colors/font_color = Color(1, 0.94509804, 0.72156864, 1)
+theme_override_colors/font_color = Color(0.43137255, 0.90588236, 0.7176471, 1)
 theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_jg50u")
 
 [node name="PlayersContainer" type="Node2D" parent="." unique_id=946205160]
 
@@ -148,6 +261,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="btn1" type="Sprite2D" parent="UI/DanhGui" unique_id=750267134]
+visible = false
 position = Vector2(1400, 875)
 texture = ExtResource("4_rhdkn")
 
@@ -156,12 +270,14 @@ layout_mode = 0
 offset_left = 1300.0
 offset_top = 800.0
 offset_right = 1500.0
-offset_bottom = 950.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_bottom = 920.0
+theme_override_colors/font_color = Color(0.019607844, 0.105882354, 0.06666667, 1)
+theme_override_colors/font_disabled_color = Color(0.29411766, 0.41960785, 0.35686275, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_46783")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_lfdh7")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_2q3gv")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rjlel")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q5obu")
+theme_override_styles/hover = SubResource("StyleBoxFlat_q5obu")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_1i5pp")
 text = "Đánh
 "
 
@@ -176,12 +292,13 @@ layout_mode = 0
 offset_left = 1300.0
 offset_top = 800.0
 offset_right = 1500.0
-offset_bottom = 950.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_bottom = 920.0
+theme_override_colors/font_color = Color(0.019607844, 0.105882354, 0.06666667, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_rhdkn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_f4wt1")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_hbd6n")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rjlel")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q5obu")
+theme_override_styles/hover = SubResource("StyleBoxFlat_q5obu")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_1i5pp")
 text = "Chặn
 "
 
@@ -192,6 +309,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="btn2" type="Sprite2D" parent="UI/Thoi" unique_id=520920942]
+visible = false
 position = Vector2(620, 875)
 texture = ExtResource("4_rhdkn")
 
@@ -200,12 +318,14 @@ layout_mode = 0
 offset_left = 520.0
 offset_top = 800.0
 offset_right = 720.0
-offset_bottom = 950.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_bottom = 920.0
+theme_override_colors/font_color = Color(0.05882353, 0.09019608, 0.16470589, 1)
+theme_override_colors/font_disabled_color = Color(0.39215687, 0.45490196, 0.54509807, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_0objn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_dq7ea")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_5x1wa")
+theme_override_styles/normal = SubResource("StyleBoxFlat_e484p")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fpac0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_fpac0")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_pjytt")
 text = "Thôi
 "
 
@@ -220,12 +340,13 @@ layout_mode = 0
 offset_left = 520.0
 offset_top = 800.0
 offset_right = 720.0
-offset_bottom = 950.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_bottom = 920.0
+theme_override_colors/font_color = Color(0.05882353, 0.09019608, 0.16470589, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_jg50u")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_dh1hb")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_s8w7p")
+theme_override_styles/normal = SubResource("StyleBoxFlat_b4rk6")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_6lcat")
+theme_override_styles/hover = SubResource("StyleBoxFlat_6lcat")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ut1v0")
 text = "Bê"
 
 [node name="Back" type="Control" parent="UI" unique_id=443766184]
@@ -235,20 +356,22 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="btn3" type="Sprite2D" parent="UI/Back" unique_id=485684908]
+visible = false
 position = Vector2(100, 75)
 texture = ExtResource("5_rhdkn")
 
 [node name="BtnBack" type="Button" parent="UI/Back" unique_id=199451696]
 layout_mode = 0
-offset_right = 200.0
-offset_bottom = 150.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+offset_left = 50.0
+offset_top = 44.0
+offset_right = 114.0
+offset_bottom = 113.0
+theme_override_colors/font_color = Color(0.05882353, 0.09019608, 0.16470589, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/normal = SubResource("StyleBoxEmpty_tqpvr")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_rhdkn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_0l83d")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_f8bq8")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_xkut2")
+theme_override_styles/normal = SubResource("StyleBoxFlat_e484p")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fpac0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_fpac0")
+text = "⬅"
 
 [node name="DietGameManager" type="Node" parent="." unique_id=989256507]
 script = ExtResource("2_fe5ph")
