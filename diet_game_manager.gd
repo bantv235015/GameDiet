@@ -327,12 +327,11 @@ func action_defend_multi(player_idx: int, card_indices: Array) -> bool:
 		attacker.has_said_thoi = false
 		
 	if defender.my_cards.is_empty():
-		_notify_status("%s đã đánh hết bài trên tay (%s)! Các người chơi khác có thể gửi thêm bài hoặc bấm 'Thôi'." % [
-			defender.player_name,
-			" | ".join(log_pairs)
+		_notify_status("%s đã đánh hết bài! Gửi thêm bài hoặc bấm 'Thôi'." % [
+			defender.player_name
 		])
-	else:
-		_notify_status("%s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
+	#else:
+		#_notify_status("%s chặn: %s" % [defender.player_name, " | ".join(log_pairs)])
 	_broadcast_state()
 	if _check_defender_hand_status():
 		return true
@@ -374,7 +373,7 @@ func action_be(player_idx: int) -> bool:
 		if i != defender_idx:
 			active_players[i].has_said_thoi = false
 
-	_notify_status("%s đã chọn BÊ! Những người chơi khác hãy gửi thêm bài hoặc bấm 'Thôi' để kết thúc lượt." % active_players[defender_idx].player_name)
+	_notify_status("%s đã chọn BÊ! Gửi thêm bài hoặc bấm 'Thôi'." % active_players[defender_idx].player_name)
 	_broadcast_state()
 	_check_round_completion()
 	return true
@@ -485,7 +484,7 @@ func _update_winners() -> void:
 			p.is_finished = true
 			win_order.append(idx)
 			p.finish_rank = win_order.size()
-			_notify_status("%s đã hết bài và về đích ở Hạng %d!" % [p.player_name, p.finish_rank])
+			_notify_status("%s đã hết bài: Hạng %d!" % [p.player_name, p.finish_rank])
 
 func _check_game_over() -> bool:
 	var remaining_indices: Array[int] = []
@@ -552,7 +551,7 @@ func _check_defender_hand_status() -> bool:
 
 			defender.show_bai(trump_kind)
 			defender_max_take_capacity = defender.my_cards.size()
-			_notify_status("%s đã hết bài trên tay và bốc thêm %d lá để tiếp tục chặn!" % [
+			_notify_status("%s vừa bốc thêm %d lá để tiếp tục chặn!" % [
 				defender.player_name,
 				drawn_count
 			])

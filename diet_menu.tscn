@@ -95,6 +95,22 @@ position = Vector2(956.0002, 540)
 scale = Vector2(2.4424553, 2.4646118)
 texture = ExtResource("2_tcekj")
 
+[node name="version" type="Label" parent="MenuBg2" unique_id=1303971448]
+z_index = 1
+z_as_relative = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -391.4095
+offset_top = -241.62018
+offset_right = -325.49222
+offset_bottom = -212.81241
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.4509804)
+theme_override_font_sizes/font_size = 20
+text = "v2.0.3"
+
 [node name="BgColor" type="ColorRect" parent="." unique_id=645046378]
 modulate = Color(0.54901963, 0.12156863, 0.32156864, 0.34901962)
 layout_mode = 1
