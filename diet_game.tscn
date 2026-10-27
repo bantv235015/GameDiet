@@ -199,7 +199,7 @@ theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_jg50u")
 
 [node name="BeatenZone" type="Node2D" parent="." unique_id=1243806195]
-position = Vector2(1312, 599)
+position = Vector2(1200, 600)
 
 [node name="CardsContainer" type="Node2D" parent="BeatenZone" unique_id=1761449024]
 position = Vector2(49, 41)
@@ -274,10 +274,10 @@ texture = ExtResource("4_rhdkn")
 
 [node name="BtnDanhGui" type="Button" parent="UI/DanhGui" unique_id=2003363597]
 layout_mode = 0
-offset_left = 1300.0
-offset_top = 800.0
-offset_right = 1500.0
-offset_bottom = 920.0
+offset_left = 1460.0
+offset_top = 900.0
+offset_right = 1660.0
+offset_bottom = 1020.0
 theme_override_colors/font_color = Color(0.019607844, 0.105882354, 0.06666667, 1)
 theme_override_colors/font_disabled_color = Color(0.29411766, 0.41960785, 0.35686275, 1)
 theme_override_font_sizes/font_size = 50
@@ -296,10 +296,10 @@ offset_bottom = 40.0
 
 [node name="BtnChan" type="Button" parent="UI/Chan" unique_id=662319486]
 layout_mode = 0
-offset_left = 1300.0
-offset_top = 800.0
-offset_right = 1500.0
-offset_bottom = 920.0
+offset_left = 1460.0
+offset_top = 900.0
+offset_right = 1660.0
+offset_bottom = 1020.0
 theme_override_colors/font_color = Color(0.019607844, 0.105882354, 0.06666667, 1)
 theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxFlat_rjlel")
@@ -322,10 +322,10 @@ texture = ExtResource("4_rhdkn")
 
 [node name="BtnThoi" type="Button" parent="UI/Thoi" unique_id=2089248655]
 layout_mode = 0
-offset_left = 520.0
-offset_top = 800.0
-offset_right = 720.0
-offset_bottom = 920.0
+offset_left = 260.0
+offset_top = 900.0
+offset_right = 460.0
+offset_bottom = 1020.0
 theme_override_colors/font_color = Color(0.05882353, 0.09019608, 0.16470589, 1)
 theme_override_colors/font_disabled_color = Color(0.39215687, 0.45490196, 0.54509807, 1)
 theme_override_font_sizes/font_size = 50
@@ -344,10 +344,10 @@ offset_bottom = 40.0
 
 [node name="BtnBe" type="Button" parent="UI/Be" unique_id=339374041]
 layout_mode = 0
-offset_left = 520.0
-offset_top = 800.0
-offset_right = 720.0
-offset_bottom = 920.0
+offset_left = 260.0
+offset_top = 900.0
+offset_right = 460.0
+offset_bottom = 1020.0
 theme_override_colors/font_color = Color(0.05882353, 0.09019608, 0.16470589, 1)
 theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxFlat_b4rk6")

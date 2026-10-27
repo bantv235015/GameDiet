@@ -48,9 +48,9 @@ var _orig_transforms: Dictionary = {}
 var _pending_predicted_cards: Array[Dictionary] = []
 
 # Khoảng cách hẹp chỉ đủ nhìn rõ góc hiển thị giá trị và chất của lá bài
-const COMPACT_OFFSET_X := 28.0
-const PAIR_DEFEND_OFFSET := Vector2(18.0, 14.0)
-const PAIR_GROUP_STEP_X := 46.0
+const COMPACT_OFFSET_X := 35
+const PAIR_DEFEND_OFFSET := Vector2(30, 25.0)
+const PAIR_GROUP_STEP_X := 60
 
 # ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
 func get_new_size() -> Vector2:

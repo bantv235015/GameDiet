@@ -109,7 +109,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0.972549, 0.98039216, 0.9882353, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.4509804)
 theme_override_font_sizes/font_size = 20
-text = "v2.0.3"
+text = "v2.0.4"
 
 [node name="BgColor" type="ColorRect" parent="." unique_id=645046378]
 modulate = Color(0.54901963, 0.12156863, 0.32156864, 0.34901962)

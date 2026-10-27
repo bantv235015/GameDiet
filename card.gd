@@ -247,10 +247,9 @@ func _refresh_visual() -> void:
 			back_tex = _get_cached_tex("res://black_back_card.png")
 		if back_tex:
 			sprite.texture = back_tex
-		$Panel.scale = Vector2(0.8, 0.8)
+		$Panel.scale = Vector2(0.64, 0.64)
 		$Sprite2D.position = 0.8 * Vector2(71, 94)
 		return
-
 	var texture_path := "%s%d_%s.png" % [CARD_FOLDER_PATH, value, kind]
 	var tex := _get_cached_tex(texture_path)
 	if tex == null:
@@ -260,7 +259,7 @@ func _refresh_visual() -> void:
 		sprite.texture = tex
 	else:
 		push_warning("Không tìm thấy sprite lá bài: " + texture_path)
-
+		
 func set_choose(c: bool) -> void:
 	if is_choose == c:
 		return

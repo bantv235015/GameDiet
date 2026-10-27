@@ -18,8 +18,8 @@ var has_said_thoi: bool = false   # Đã bấm "Thôi" trong lượt hiện tạ
 var has_custom_order: bool = false
 var avatar_path: String = ""
 
-const CARD_SPACING_BOTTOM := 60.0
-const CARD_SPACING_OTHER := 18.0
+const CARD_SPACING_BOTTOM := 80.0
+const CARD_SPACING_OTHER := 25.0
 
 @onready var avatar_sprite: Sprite2D = $Sprite2D if has_node("Sprite2D") else null
 @onready var name_label: Label = $NameLabel if has_node("NameLabel") else null
@@ -168,7 +168,7 @@ func get_base_pos() -> Vector2:
 	var size = 80
 	var raw_pos := Vector2.ZERO
 	if (seat_pos == SeatPos.BOTTOM): 
-		raw_pos = Vector2(0, (-3.5) * size)
+		raw_pos = Vector2(0, (-2.5) * size)
 	elif (seat_pos == SeatPos.RIGHT): 
 		raw_pos = Vector2((-1) * size, 0)
 	elif (seat_pos == SeatPos.TOP_RIGHT): 

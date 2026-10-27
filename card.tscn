@@ -20,18 +20,18 @@ position = Vector2(0, 1)
 script = ExtResource("1_kikvd")
 
 [node name="Panel" type="Panel" parent="." unique_id=1202807840]
-offset_right = 142.0
-offset_bottom = 184.0
+offset_right = 177.5
+offset_bottom = 230.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_cf2rs")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=161297031]
 texture_filter = 1
-position = Vector2(71, 94)
-scale = Vector2(2, 2)
+position = Vector2(88.75, 117.5)
+scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_rjlel")
 
 [node name="Button" type="Button" parent="." unique_id=1836826518]
-offset_right = 142.0
-offset_bottom = 184.0
+offset_right = 177.5
+offset_bottom = 230.0
 flat = true
 metadata/_edit_use_anchors_ = true
