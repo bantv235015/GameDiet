@@ -56,8 +56,8 @@ func _ready() -> void:
 		get_tree().root.size_changed.connect(resize_player_nodes)
 
 func _tra_chanh_pos(seat_pos: SeatPos) -> Vector2:
-	var x = 125
-	var y = 15
+	var x = 200
+	var y = 10
 	if (seat_pos == SeatPos.BOTTOM): 
 		return Vector2(x, y)
 	elif (seat_pos == SeatPos.RIGHT):
@@ -165,7 +165,7 @@ func sap_xep(trump_kind: String = "") -> void:
 	)
 
 func get_base_pos() -> Vector2:
-	var size = 80
+	var size = 60
 	var raw_pos := Vector2.ZERO
 	if (seat_pos == SeatPos.BOTTOM): 
 		raw_pos = Vector2(0, (-2.5) * size)

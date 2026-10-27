@@ -285,7 +285,7 @@ func _render_unbeaten_queue(queue_data: Array) -> void:
 		unbeaten_container.remove_child(extra_node)
 		extra_node.queue_free()
 
-	var target_scale := calc_size(Vector2(0.75, 0.75))
+	var target_scale := calc_size(Vector2(0.85, 0.85))
 
 	for i in range(queue_data.size()):
 		var d: Dictionary = queue_data[i]
@@ -344,7 +344,7 @@ func _render_beaten_stack(stack_data: Array) -> void:
 	if def_idx >= 0 and def_idx < active_players.size():
 		def_global = active_players[def_idx].global_position
 
-	var target_scale := calc_size(Vector2(0.75, 0.75))
+	var target_scale := calc_size(Vector2(0.85, 0.85))
 	var existing_pair_count := existing_nodes.size() / 2
 
 	for i in range(stack_data.size()):

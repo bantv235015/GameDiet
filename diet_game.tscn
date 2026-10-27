@@ -144,7 +144,7 @@ metadata/_edit_use_anchors_ = true
 [node name="TrumpCardSprite" type="Sprite2D" parent="DeckZone" unique_id=558744162]
 y_sort_enabled = true
 position = Vector2(212.25, 117.11273)
-scale = Vector2(1.75, 1.75)
+scale = Vector2(2.5, 2.5)
 texture = ExtResource("3_jg50u")
 
 [node name="Panel" type="Panel" parent="DeckZone/TrumpCardSprite" unique_id=824514166]
@@ -157,9 +157,9 @@ metadata/_edit_use_anchors_ = true
 
 [node name="DeckStackSprite" type="Sprite2D" parent="DeckZone" unique_id=621638437]
 z_index = 1
-position = Vector2(270, 130)
+position = Vector2(303, 135)
 rotation = 0.34906584
-scale = Vector2(2.1, 2.1)
+scale = Vector2(3, 3)
 texture = ExtResource("4_jg50u")
 
 [node name="DeckCountLabel" type="Label" parent="DeckZone/DeckStackSprite" unique_id=480465954]
