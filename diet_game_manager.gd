@@ -558,17 +558,17 @@ func _check_defender_hand_status() -> bool:
 			])
 			_broadcast_state()
 			return true
-		else:
-			# Đã hết bài bốc trong nọc -> Người chặn thắng luôn!
-			_update_winners()
-			_resolve_round_end(false)
-			return true
+		#else:
+			## Đã hết bài bốc trong nọc -> Người chặn thắng luôn!
+			#_update_winners()
+			#_resolve_round_end(false)
+			#return true
 
 	# TRƯỜNG HỢP 2: Đã chặn hết bài trên bàn (hit_queue rỗng) VÀ nọc cũng đã hết bài bốc
-	if deck.is_empty():
-		_update_winners()
-		_resolve_round_end(false)
-		return true
+	#if deck.is_empty():
+		#_update_winners()
+		#_resolve_round_end(false)
+		#return true
 
 	return false
 # ================= XỬ LÝ AI CỦA BOT =================

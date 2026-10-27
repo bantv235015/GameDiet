@@ -544,4 +544,4 @@ func return_to_lobby() -> void:
 			})
 			get_tree().change_scene_to_file("res://diet_lobby.tscn")
 	else:
-		get_tree().change_scene_to_file("res://diet_lobby.tscn")
+		get_tree().change_scene_to_file("res://diet_menu.tscn")

@@ -30,7 +30,8 @@ var _avatar_orig_pos: Vector2 = Vector2.ZERO
 var _label_orig_pos: Vector2 = Vector2.ZERO
 var _label_orig_scale: Vector2 = Vector2.ONE
 var _tra_chanh_orig_scale: Vector2 = Vector2.ONE
-var _name_label_size_font: int = 14
+var _name_label_size_font: int = 35
+var _name_label_orig_size: Vector2 = Vector2.ZERO
 
 # ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
 func get_new_size() -> Vector2:
@@ -83,6 +84,7 @@ func _save_orig_nodes() -> void:
 	if avatar_sprite:
 		_avatar_orig_pos = avatar_sprite.position
 	if name_label:
+		_name_label_orig_size = name_label.size
 		_name_label_size_font = name_label.get_theme_font_size("font_size")
 	if tra_chanh:
 		_tra_chanh_orig_scale = tra_chanh.scale
@@ -99,6 +101,7 @@ func resize_player_nodes() -> void:
 		tra_chanh.scale = calc_size(_tra_chanh_orig_scale)
 	if name_label:
 		name_label.add_theme_font_size_override("font_size", calc_num(_name_label_size_font))
+		name_label.size = calc_size(_name_label_orig_size)
 
 func set_avatar(path: String) -> void:
 	if avatar_path == path and avatar_sprite and avatar_sprite.texture != null:

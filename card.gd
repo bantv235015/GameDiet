@@ -13,7 +13,7 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 
 const CARD_FOLDER_PATH := "res://cards/"
 const CARD_BACK_PATH := "res://cards/black_back_card.png"
-const LIFT_Y := -24.0
+const LIFT_Y := -30.0
 const HOVER_LIFT_Y := -10.0
 const DRAG_THRESHOLD := 18.0
 

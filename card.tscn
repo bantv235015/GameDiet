@@ -33,6 +33,5 @@ texture = ExtResource("2_rjlel")
 [node name="Button" type="Button" parent="." unique_id=1836826518]
 offset_right = 142.0
 offset_bottom = 184.0
-scale = Vector2(1.25, 1.25)
 flat = true
 metadata/_edit_use_anchors_ = true

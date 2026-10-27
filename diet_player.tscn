@@ -28,15 +28,14 @@ script = ExtResource("1_gblwv")
 texture = ExtResource("2_jgegv")
 
 [node name="NameLabel" type="Label" parent="." unique_id=1915948126]
-custom_maximum_size = Vector2(300, 100)
 offset_left = -282.0
 offset_top = -30.0
-offset_right = -85.0
-offset_bottom = 21.0
+offset_right = 18.0
+offset_bottom = 70.0
 theme_override_colors/font_color = Color(0.99215686, 0.8784314, 0.2784314, 1)
 theme_override_colors/font_outline_color = Color(0.019607844, 0.078431375, 0.05490196, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 35
 theme_override_styles/normal = SubResource("StyleBoxFlat_tcekj")
 text = "AAAAAAAAA"
 horizontal_alignment = 1
