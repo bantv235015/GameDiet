@@ -9,10 +9,11 @@ const OLD_SIZE := Vector2(1920.0, 1080.0)
 @onready var ip_input: LineEdit = $MarginContainer/VBoxContainer/HBoxContainer/IPInput
 @onready var status: Label = $Status
 @onready var title_label: Label = $MarginContainer/VBoxContainer/MarginContainer/TitleLabel
+@onready var guide_label: Label = $GuideLabel
 @onready var btn_offline: Button = $MarginContainer/VBoxContainer/BtnOffline
 @onready var btn_host: Button = $MarginContainer/VBoxContainer/BtnHost
 @onready var btn_join: Button = $MarginContainer/VBoxContainer/HBoxContainer/BtnJoin
-
+@onready var btn_guide: Button = $BtnGuide
 # UI Quản lý người dùng ở góc trên bên trái (Tự động khởi tạo)
 var profile_panel: PanelContainer
 var avatar_btn: TextureButton
@@ -27,6 +28,10 @@ var _margin_orig_pos: Vector2 = Vector2.ZERO
 var _margin_orig_size: Vector2 = Vector2.ZERO
 var _status_orig_size: Vector2 = Vector2.ZERO
 var _status_orig_pos: Vector2 = Vector2.ZERO
+var _guide_orig_size: Vector2 = Vector2.ZERO
+var _guide_orig_pos: Vector2 = Vector2.ZERO
+var _guide_btn_orig_size: Vector2 = Vector2.ZERO
+var _guide_btn_orig_pos: Vector2 = Vector2.ZERO
 var _title_margin_orig_bot: int = 0
 
 # ===== HÀM TÍNH VỊ TRÍ & KÍCH THƯỚC THEO MÀN HÌNH MỚI =====
@@ -79,6 +84,12 @@ func _save_orig_layout() -> void:
 	if status:
 		_status_orig_size = status.size
 		_status_orig_pos = status.position
+	if guide_label:
+		_guide_orig_size = guide_label.size
+		_guide_orig_pos = guide_label.position
+	if btn_guide:
+		_guide_btn_orig_size = btn_guide.size
+		_guide_btn_orig_pos = btn_guide.position
 
 func _resize_menu_nodes() -> void:
 	_save_orig_layout()
@@ -94,9 +105,17 @@ func _resize_menu_nodes() -> void:
 	if status:
 		status.size = calc_size(_status_orig_size)
 		status.position = calc_pos(_status_orig_pos)
+	if guide_label:
+		guide_label.size = calc_size(_guide_orig_size)
+		guide_label.position = calc_pos(_guide_orig_pos)
+	if btn_guide:
+		btn_guide.position = calc_pos(_guide_btn_orig_pos)
+		btn_guide.size = calc_size(_guide_btn_orig_size)
 	for node in [btn_offline, btn_host, btn_join, ip_input, status]:
 		if node: resize_node_font(node, 80)
 	if title_label: resize_node_font(title_label, 300)
+	if guide_label: resize_node_font(guide_label, 60)
+	if btn_guide: resize_node_font(btn_guide, 60)
 	if title_margin:
 		title_margin.add_theme_constant_override("margin_bottom", calc_num(_title_margin_orig_bot))
 	if main_margin:
@@ -293,6 +312,10 @@ func _on_btn_join_pressed() -> void:
 	status.text = "Đang gia nhập phòng [%s]..." % lobby_code.to_upper()
 	if not DietNetwork.lobby_updated.is_connected(_on_connected):
 		DietNetwork.lobby_updated.connect(_on_connected, CONNECT_ONE_SHOT)
+
+func _on_btn_guide_pressed() -> void:
+	guide_label.visible = !guide_label.visible
+	pass
 
 func _on_connected() -> void:
 	get_tree().change_scene_to_file("res://diet_lobby.tscn")

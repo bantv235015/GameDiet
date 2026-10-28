@@ -140,6 +140,16 @@ func leave() -> void:
 	is_online = false
 	lobby_slots.clear()
 
+func force_leave(position: int) -> void:
+	if is_host:
+		var target_id = lobby_slots[position].peer_id
+		_close_webrtc_peer(target_id)
+		for i in range(lobby_slots.size() - 1, -1, -1):
+			if int(lobby_slots[i].get("peer_id", 0)) == target_id:
+				lobby_slots.remove_at(i)
+		_broadcast_lobby()
+		send_to_peer(target_id, {"net_cmd": "forced_leave"})
+
 # ================= GIAO TIẾP GÓI TIN (ƯU TIÊN WEBRTC P2P -> FALLBACK MQTT) =================
 # Gửi gói tin cho 1 người cụ thể (target_id = 1 là Host)
 func send_to_peer(target_id: int, payload: Dictionary) -> void:
@@ -472,6 +482,8 @@ func _handle_incoming_packet(msg: Dictionary) -> void:
 				_broadcast_lobby()
 		"enter_game":
 			get_tree().change_scene_to_file("res://diet_game.tscn")
+		"forced_leave":
+			get_tree().change_scene_to_file("res://diet_menu.tscn")
 		"return_to_lobby":
 			if not is_host:
 				lobby_slots.clear()

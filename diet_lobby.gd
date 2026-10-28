@@ -213,7 +213,17 @@ func _build_lobby_ui() -> void:
 		var ping_lbl := Label.new()
 		ping_lbl.add_theme_font_size_override("font_size", 18)
 		top_row.add_child(ping_lbl)
-
+		
+		var kick_button := Button.new()
+		kick_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		kick_button.add_theme_font_size_override("font_size", 40)
+		kick_button.custom_maximum_size = Vector2(40, 40)
+		kick_button.add_theme_color_override("font_color", Color("#fb7185"))
+		kick_button.text = "X %d" % i
+		kick_button.pressed.connect(_on_kick_pressed.bind(kick_button.text))
+		kick_button.visible = false
+		top_row.add_child(kick_button)
+		
 		# Khung Avatar ở giữa
 		var center_vbox := VBoxContainer.new()
 		center_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -263,6 +273,7 @@ func _build_lobby_ui() -> void:
 		slot_cards.append({
 			"panel": panel,
 			"ping": ping_lbl,
+			"kick_button": kick_button,
 			"av_frame": av_frame,
 			"avatar": avatar_rect,
 			"empty_icon": empty_icon,
@@ -309,7 +320,12 @@ func _refresh_lobby_ui() -> void:
 
 	if room_count_label:
 		room_count_label.text = "TRẠNG THÁI PHÒNG\n%d / 6 NGƯỜI CHƠI" % slots.size()
-
+	var is_host = DietNetwork.is_host
+	if is_host:
+		action_btn.text = "▶  BẮT ĐẦU TRẬN  [%d/6]" % slots.size()
+	else:
+		action_btn.text = "✕  HỦY SẴN SÀNG" if my_ready else "✓  SẴN SÀNG CHIẾN"
+		
 	for i in range(6):
 		var ui := slot_cards[i]
 		if i < slots.size():
@@ -319,13 +335,13 @@ func _refresh_lobby_ui() -> void:
 			var is_slot_host := bool(data.get("is_host", false))
 			var is_slot_ready := bool(data.get("ready", false))
 			var pid := int(data.get("peer_id", 0))
-
+			
 			if pid == my_id:
 				my_ready = is_slot_ready
 				p_name += " (Bạn)"
 
 			# Khung ngoài vàng rực cho Host hoặc bản thân
-			if is_slot_host or pid == my_id:
+			if pid == my_id:
 				ui.panel.add_theme_stylebox_override("panel", _make_box(Color("#0a2319"), Color("#eab308"), 3, 4, 16, Color(0.92, 0.7, 0.03, 0.25)))
 				ui.av_frame.add_theme_stylebox_override("panel", _make_box(Color("#1c1917"), Color("#eab308"), 3, 2))
 			else:
@@ -341,7 +357,10 @@ func _refresh_lobby_ui() -> void:
 			ui.name.text = p_name
 			ui.name.add_theme_color_override("font_color", Color("#ffffff"))
 			ui.sub.visible = false
-
+			if is_host: ui.kick_button.visible = false
+			ui.state.visible = true
+			ui.ping.visible = false
+			
 			if is_slot_host:
 				ui.state.text = "♛ HOST • CHỦ PHÒNG"
 				ui.state.add_theme_color_override("font_color", Color("#fde047"))
@@ -354,16 +373,23 @@ func _refresh_lobby_ui() -> void:
 				var b_sb := _make_box(Color("#06291a"), Color("#22c55e"), 2, 3)
 				b_sb.content_margin_left = 18; b_sb.content_margin_right = 18; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6
 				ui.state_badge.add_theme_stylebox_override("panel", b_sb)
+				if is_host: ui.kick_button.visible = true
 			else:
 				ui.state.text = "X CHƯA SẴN SÀNG"
 				ui.state.add_theme_color_override("font_color", Color("#fb7185"))
 				var b_sb := _make_box(Color("#2b0b14"), Color("#f43f5e"), 2, 3)
 				b_sb.content_margin_left = 18; b_sb.content_margin_right = 18; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6
 				ui.state_badge.add_theme_stylebox_override("panel", b_sb)
+				if is_host: ui.kick_button.visible = true
 		else:
 			ui.panel.add_theme_stylebox_override("panel", _make_box(Color("#061710"), Color("#193d2c"), 2, 4))
 			ui.av_frame.add_theme_stylebox_override("panel", _make_box(Color("#04110c"), Color("#1e4d37"), 2, 2))
 			ui.ping.text = "CHỜ KẾT NỐI"
+			ui.ping.visible = true
+			if is_host: ui.kick_button.visible = false
+			ui.state.visible = false
+			ui.state.remove_theme_color_override("font_color")
+			ui.state_badge.remove_theme_stylebox_override("panel")
 			ui.ping.add_theme_color_override("font_color", Color("#2d6a4f"))
 			ui.avatar.visible = false
 			ui.empty_icon.visible = true
@@ -378,11 +404,6 @@ func _refresh_lobby_ui() -> void:
 			#var b_sb := _make_box(Color("#051811"), Color("#1b4332"), 1, 3)
 			#b_sb.content_margin_left = 16; b_sb.content_margin_right = 16; b_sb.content_margin_top = 6; b_sb.content_margin_bottom = 6
 			#ui.state_badge.add_theme_stylebox_override("panel", b_sb)
-
-	if DietNetwork.is_host:
-		action_btn.text = "▶  BẮT ĐẦU TRẬN  [%d/6]" % slots.size()
-	else:
-		action_btn.text = "✕  HỦY SẴN SÀNG" if my_ready else "✓  SẴN SÀNG CHIẾN"
 
 func _on_action_btn_pressed() -> void:
 	if DietNetwork.is_host:
@@ -401,3 +422,8 @@ func _on_leave_pressed() -> void:
 func _on_server_disconnected() -> void:
 	DietNetwork.leave()
 	get_tree().change_scene_to_file("res://diet_menu.tscn")
+
+func _on_kick_pressed(text) -> void:
+	var pos: int = int(text.split(" ")[1])
+	DietNetwork.force_leave(pos)
+	pass
